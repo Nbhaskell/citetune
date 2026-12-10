@@ -34,3 +34,9 @@ PyTorch is pinned as `torch==2.15.0` without the local build label. Locally it c
 
 ### D-009. Base model licenses
 The model cards of `Qwen/Qwen3-1.7B` (revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`), `Qwen/Qwen3-4B` (`1cfa9a7208912126459214e8b04321603b3df60c`) and `Qwen/Qwen3-8B` (`b968826d9c46dd6066d109eabc6255188de91218`) state Apache-2.0, checked through the Hugging Face API on 2026-12-10. Each base model is loaded by its pinned revision. Downloads go to `data/hf/` (`HF_HOME`, set in `citetune/__init__.py`), not to the user profile.
+
+### D-010. Environment check reports Python, GPU, PyTorch CUDA, llama.cpp and Ollama
+`tools/check_env.py` uses only the standard library, so it runs before the virtual environment exists. It reports Python 3.13, the GPU and driver from `nvidia-smi`, whether the project's PyTorch sees CUDA (by running the `.venv` interpreter), whether the pinned llama.cpp files are in `.tools/`, and whether Ollama answers at `CITETUNE_OLLAMA_URL`. It never installs anything and exits 0 unless `--strict` is given. All machine access goes through an injected `Probes` object, so its tests need no GPU, network or binaries. The CiteFlow checkout is added to the report in Phase 1, when it is first needed.
+
+### D-011. Pinned llama.cpp files inside the project
+GGUF conversion and quantization use llama.cpp build `b13146` (MIT). `tools/llama_cpp.py --fetch` downloads the source archive (for `convert_hf_to_gguf.py` and its `gguf-py` package, used through `PYTHONPATH` so the converter and its GGUF library match) and the Windows CPU build (for `llama-quantize.exe`) into the git-ignored `.tools/llama.cpp/`, and checks both against pinned SHA-256 values. Nothing is installed system-wide, and the `gguf` package from PyPI is not added. The CPU build is enough because quantization runs once per model.
