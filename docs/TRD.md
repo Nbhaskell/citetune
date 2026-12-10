@@ -69,7 +69,7 @@ Each module is created in the phase that builds it.
 
 ## 4. CiteFlow integration
 
-- CiteFlow is a separate private repository. CiteTune uses a local checkout at the tag `v0.9-deploy-ready`, found through `CITETUNE_CITEFLOW_DIR`. A check refuses to run when the checkout is not at that tag or has local changes.
+- CiteFlow is a separate private repository. CiteTune uses a local checkout at the tag `v0.9-deploy-ready` in `.tools/citeflow/` (D-020). A check refuses to run when the checkout is not at that tag or has local changes.
 - CiteTune runs CiteFlow code in CiteFlow's own virtual environment, as a subprocess (`python -m evaluation.run`, `python -m evaluation.score`, `python -m citeflow.tools`). The two environments stay apart: the training stack (PyTorch, transformers) does not mix with CiteFlow's pinned API stack.
 - The dev set is CiteFlow's `eval/golden/dev.json`, used as is and never trained on.
 - CiteFlow's runner reads only the `dev` and `heldout` splits from its own `eval/golden/` folder. For the sealed set, a CiteTune wrapper imports CiteFlow's `run_one` and `record` functions and its scorer, without editing CiteFlow files. Whether this counts as "unchanged" is checked in Phase 5 by running the wrapper and the CLI on the same dev scenario and comparing the records.
@@ -113,7 +113,6 @@ Each module is created in the phase that builds it.
 
 | Variable | Default | Use |
 |---|---|---|
-| `CITETUNE_CITEFLOW_DIR` | empty; required from Phase 1 | Path to the CiteFlow checkout at the pinned tag |
 | `CITETUNE_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama address |
 | `HF_HOME` | `data/hf` | Hugging Face cache, kept inside the project |
 
