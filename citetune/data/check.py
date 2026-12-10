@@ -79,10 +79,10 @@ def counts(rows: Iterable[dict[str, Any]]) -> dict[str, dict[str, int]]:
 def main(argv: Sequence[str] | None = None) -> int:
     from universe.build import INJECTIONS  # CiteFlow at the pinned tag
 
-
     def load(path: Path) -> dict[str, Any]:
         data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         return data
+
     train = [load(p) for p in sorted(TRAIN.glob("scenarios-*.json"))]
     golden = [load(GOLDEN / "dev.json"), load(GOLDEN / "heldout.json")]
     problems = overlap(train, golden, [text for _, _, text in INJECTIONS])
