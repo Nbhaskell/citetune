@@ -1,0 +1,49 @@
+# RAID log
+
+Risks, assumptions, issues and dependencies for CiteTune. Review at the end of each phase. Closed items stay in the table with their closing date. Decisions go in `DECISIONS.md`, not here.
+
+Started 2026-12-10, in Phase 0.
+
+## Risks
+
+| Id | Risk | Likelihood | Impact | Mitigation | Status |
+|---|---|---|---|---|---|
+| R-01 | 10 GB VRAM is too small for 4B with long agent contexts | Medium | High | QLoRA, gradient checkpointing, trimmed tool results; fall back to 1.7B | Open |
+| R-02 | The model learns the synthetic layouts, not the behavior | Medium | High | New seeds, vendors and layouts for the sealed set; error analysis by family | Open |
+| R-03 | The tool-call format breaks after GGUF export, so tool calls fail silently | Medium | High | Modelfile template from the Ollama `qwen3` model; Phase 4 template check on real CiteFlow runs before scoring | Open |
+| R-04 | Overfitting to the oracle's templated reasons | Medium | Low | Ablation without reasons; the scorer does not grade reason text | Open |
+| R-05 | The gain appears only on families that were over-sampled | Medium | Medium | Report per family; one family under-sampled on purpose | Open |
+| R-06 | A library update breaks training on Windows | Medium | Medium | Exact pins; one training stack (PEFT + TRL) with no custom kernels | Open |
+| R-07 | Training and CiteFlow's local checks compete for the GPU | Medium | Medium | Training refuses to start while Ollama has a model loaded, unless forced | Open |
+| R-08 | Results are tuned to the dev set across many runs | Medium | High | Sealed set made after freezing, by a separate session, run once per model | Open |
+| R-09 | A copyleft dependency is added by mistake (Unsloth's wheel ships AGPL code) | Low | Medium | License report on every install; Unsloth not used (D-004) | Open |
+| R-10 | The 4-bit merge path is used by mistake and hurts argument accuracy | Low | Medium | Export merges into the 16-bit base only | Open |
+| R-11 | Disk space runs short (base models, merged copies, GGUF files) | Medium | Low | Caches and outputs in `data/`; delete merged F16 copies after quantizing | Open |
+
+## Assumptions
+
+| Id | Assumption | How it is checked | Status |
+|---|---|---|---|
+| A-01 | Code-made trajectories teach the behavior that the scorer measures | Phase 3 dev results against Phase 2 baselines | Open |
+| A-02 | CiteFlow's runner and scorer can score a fine-tuned Ollama model with no change | Phase 4 template check and Phase 2 baseline runs | Open |
+| A-03 | The sealed set can be run through CiteFlow's `run_one` without editing CiteFlow files | Phase 5 comparison against the CLI on one dev scenario | Open |
+| A-04 | Qwen3 models are Apache-2.0 | Model cards checked 2026-12-10 (D-007) | Accepted |
+| A-05 | The Ollama `qwen3` template works for a GGUF made from a fine-tuned Qwen3 | Phase 0 smoke test, then Phase 4 | Open |
+
+## Issues
+
+| Id | Issue | Raised | Action | Status |
+|---|---|---|---|---|
+| I-01 | CiteFlow's runner reads only `dev` and `heldout` from its own folder, and its universe builder reads one fixed `facts.json`; training data and the sealed set need other files | 2026-12-10 | Use CiteFlow functions as a library without editing CiteFlow files (`TRD.md` section 4); check in Phases 1 and 5 | Open |
+
+## Dependencies
+
+| Id | Dependency | Needed from | Status |
+|---|---|---|---|
+| D-01 | NVIDIA driver with CUDA support for PyTorch | Phase 0 | In place (driver 610.88, RTX 3080 10 GB, checked 2026-12-10) |
+| D-02 | Ollama | Phase 0 | In place (0.40.21, checked 2026-12-10) |
+| D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Tag exists in the local CiteFlow repository |
+| D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Not downloaded |
+| D-05 | Pinned llama.cpp release files | Phase 0 | Not fetched |
+| D-06 | GitHub repository and Actions | Phase 0 close | Not created |
+| D-07 | A separate session to make the sealed set | Phase 5 | Not started |
