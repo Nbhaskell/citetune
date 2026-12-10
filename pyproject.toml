@@ -1,0 +1,29 @@
+[project]
+name = "citetune"
+version = "0.1.0"
+description = "LoRA fine-tuning of a small local model for CiteFlow's agent task, measured against prompting (synthetic data)"
+requires-python = ">=3.13"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["docs", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["citetune", "tools", "tests"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+# datasets ships no type hints.
+module = ["datasets", "datasets.*"]
+ignore_missing_imports = true

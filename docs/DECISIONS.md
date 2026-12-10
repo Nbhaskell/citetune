@@ -23,3 +23,14 @@ The scope named Unsloth as the training library with PEFT + TRL as the fallback.
 
 ### D-006. LF line endings; assistant-instruction files untracked
 `.gitattributes` sets `eol=lf` for text files and marks GGUF and safetensors files as binary. `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` are git-ignored, as in the sibling projects. Weights (`*.safetensors`, `*.gguf`, `*.bin`, `*.pt`) are ignored anywhere in the tree, not only in `data/`.
+
+### D-007. Pinned training environment; GPU build of PyTorch locally, CPU build in CI
+Python 3.13 in `.venv`. Runtime packages are pinned from `pip freeze` in `requirements.txt`; development tools (pytest, ruff, mypy) in `requirements-dev.txt`, which includes `requirements.txt`. Same file names and ruff and mypy settings as CiteFlow (ruff line length 100 with `E, F, I, B, UP, SIM, RUF`; mypy strict). The pydantic plugin is not used, because Phase 0 has no settings class. `datasets` ships no type hints, so mypy ignores its missing imports; `trl` classes are imported from their sub-modules because the package does not re-export them for mypy.
+
+PyTorch is pinned as `torch==2.15.0` without the local build label. Locally it comes from the PyTorch CUDA 13.2 index (`--extra-index-url https://download.pytorch.org/whl/cu132`, giving `2.15.0+cu132`; the driver 610.88 supports CUDA 13.3). CI installs the CPU build of the same version (`.../whl/cpu`), because the tests need no GPU and the CUDA build is several gigabytes. Pinned on 2026-12-10: torch 2.15.0, transformers 5.27.0, PEFT 0.22.0, TRL 1.20.0, accelerate 1.16.0, datasets 5.2.0, bitsandbytes 0.50.2.
+
+### D-008. License check of the Python environment
+64 packages checked with a metadata-reading script on 2026-12-10: all MIT, BSD, Apache-2.0, ISC, PSF or combinations of these, with two MPL-2.0 exceptions. `tqdm` 4.70.1 (MPL-2.0 AND MIT) is a runtime dependency of transformers, datasets and PEFT; `pathspec` 1.1.1 (MPL-2.0) is development-only, through mypy. MPL-2.0 is file-level copyleft; both are used unmodified and not redistributed (the repository ships only pins), so they do not affect the MIT license of this repository. **Accepted** on 2026-12-10. Any other copyleft package, or a modified MPL package, needs a new decision. No AGPL, GPL or LGPL. Unsloth is not installed (D-004).
+
+### D-009. Base model licenses
+The model cards of `Qwen/Qwen3-1.7B` (revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`), `Qwen/Qwen3-4B` (`1cfa9a7208912126459214e8b04321603b3df60c`) and `Qwen/Qwen3-8B` (`b968826d9c46dd6066d109eabc6255188de91218`) state Apache-2.0, checked through the Hugging Face API on 2026-12-10. Each base model is loaded by its pinned revision. Downloads go to `data/hf/` (`HF_HOME`, set in `citetune/__init__.py`), not to the user profile.
