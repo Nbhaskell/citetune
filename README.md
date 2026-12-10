@@ -1,0 +1,61 @@
+# CiteTune
+
+> **Work in progress.** This project is under construction and is not ready to use.
+
+> **Demo data. All vendors, invoices and emails are invented.** Every name, email address, phone number and invoice used for training and evaluation is synthetic. There is no real business data here.
+
+CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so that it does the accounts-payable agent task of [CiteFlow](https://github.com/Nbhaskell/citeflow) better, and measures whether that beats prompting. A scripted oracle agent makes the training data: it runs synthetic scenarios against CiteFlow's real MCP tools and records only trajectories that pass CiteFlow's scorer. The fine-tuned model is exported to GGUF, served by Ollama, and scored with CiteFlow's own evaluation runner and scorer, unchanged.
+
+**No training example comes from a hosted model. The model weights are not published; the code, seeds and settings rebuild them.**
+
+## Status
+
+Phase 0 (repository, tooling, GPU smoke test) is in progress. No training data, training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
+
+## Run it (Windows, PowerShell)
+
+Needs Python 3.13, an NVIDIA GPU with a current driver, and Ollama.
+
+```powershell
+py -3.13 -m venv .venv
+```
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cu130
+```
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```powershell
+.venv\Scripts\python.exe tools\check_env.py
+```
+
+Checks:
+
+```powershell
+.venv\Scripts\pytest
+```
+
+```powershell
+.venv\Scripts\ruff check .
+```
+
+```powershell
+.venv\Scripts\mypy
+```
+
+Once per clone, turn on the commit guards:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+## Documentation
+
+Planning documents are in `docs/`. Start with `docs/PRD.md` for the question and the success criteria, then `docs/TRD.md` for the design. Decisions the plans do not cover are in `docs/DECISIONS.md`.
+
+## License
+
+MIT. See `LICENSE`. The Qwen3 base models are Apache-2.0 (see their model cards).

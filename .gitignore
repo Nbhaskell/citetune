@@ -1,0 +1,40 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+# Assistant-instruction and local notes files: untracked, as in the sibling projects
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Data and databases (never commit real or generated data)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Model weights, adapters and GGUF files outside data/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local tool downloads (pinned gitleaks and llama.cpp files)
+.tools/
