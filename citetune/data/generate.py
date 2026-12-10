@@ -25,11 +25,11 @@ from typing import Any
 
 import anyio
 
-from citetune import DATA, ROOT
+from citetune import DATA
+from citetune.checkout import CITEFLOW, check_checkout
 from citetune.data.oracle import Observation, next_step, parse_untrusted
 from citetune.data.plan import CITEFLOW_TAG, FAMILY_COUNTS, INJECTIONS, SEEDS, VAL_EVERY
 
-CITEFLOW = ROOT / ".tools" / "citeflow"
 FACTS = Path(__file__).with_name("facts_train.json")
 OUT = DATA / "train"
 
@@ -45,18 +45,8 @@ from universe.schema import GoldenFile, Scenario  # noqa: E402
 
 
 def check_citeflow() -> str:
-    """The pinned tag's commit, or an error when the checkout is not at the tag or is changed."""
-    import subprocess
-
-    def git(*args: str) -> str:
-        done = subprocess.run(["git", *args], cwd=CITEFLOW, capture_output=True, text=True)
-        return done.stdout.strip()
-
-    head, tagged = git("rev-parse", "HEAD"), git("rev-parse", f"{CITEFLOW_TAG}^{{commit}}")
-    if not head or head != tagged:
-        raise SystemExit(f"{CITEFLOW} is not at tag {CITEFLOW_TAG}.")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        raise SystemExit(f"{CITEFLOW} has local changes.")
+    """check_checkout, and CiteFlow must be imported from the pinned checkout."""
+    head = check_checkout()
     if Path(build.__file__).resolve().parent.parent != CITEFLOW.resolve():
         raise SystemExit("CiteFlow is imported from another folder than the pinned checkout.")
     return head
