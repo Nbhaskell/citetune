@@ -36,6 +36,11 @@ TORCH_HINT = (
     "torch --index-url https://download.pytorch.org/whl/cu132 (version from requirements.txt)"
 )
 LLAMA_HINT = ".venv\\Scripts\\python.exe tools\\llama_cpp.py --fetch"
+CITEFLOW_TAG = "v0.9-deploy-ready"  # same as citetune/data/plan.py; this file stays stdlib-only
+CITEFLOW_HINT = (
+    f"git clone --branch {CITEFLOW_TAG} <CiteFlow repository> .tools\\citeflow, then in it: "
+    "py -3.13 -m venv .venv and .venv\\Scripts\\python.exe -m pip install -r requirements.txt"
+)
 OLLAMA_INSTALL_HINT = "winget install --id Ollama.Ollama"
 OLLAMA_START_HINT = "Ollama is installed but not answering. Start the Ollama app, or: ollama serve"
 
@@ -60,6 +65,8 @@ class Probes:
     venv_python: str
     llama_quantize: str
     llama_convert: str
+    citeflow_dir: str
+    citeflow_python: str
 
 
 def _run(args: list[str]) -> str:
@@ -81,6 +88,7 @@ def default_probes() -> Probes:
     info = sys.version_info
     venv = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     tools = ROOT / ".tools" / "llama.cpp"
+    citeflow = ROOT / ".tools" / "citeflow"
     quantize = "llama-quantize.exe" if os.name == "nt" else "llama-quantize"
     return Probes(
         which=shutil.which,
@@ -91,6 +99,8 @@ def default_probes() -> Probes:
         venv_python=str(venv),
         llama_quantize=str(tools / "bin" / quantize),
         llama_convert=str(tools / "src" / "convert_hf_to_gguf.py"),
+        citeflow_dir=str(citeflow),
+        citeflow_python=str(citeflow / ".venv" / venv.relative_to(ROOT / ".venv")),
     )
 
 
@@ -152,6 +162,21 @@ def _check_llama_cpp(probes: Probes) -> Check:
     return Check("llama.cpp tools", True, "converter and llama-quantize in .tools/")
 
 
+def _check_citeflow(probes: Probes) -> Check:
+    """The checkout that training data is built in (D-020): at the tag, with its own venv."""
+    if not probes.exists(probes.citeflow_dir):
+        return Check("CiteFlow checkout", False, "not in .tools/citeflow", CITEFLOW_HINT)
+    try:
+        tag = probes.run(["git", "-C", probes.citeflow_dir, "describe", "--tags", "--exact-match"])
+    except Exception:
+        tag = "no tag"
+    if tag != CITEFLOW_TAG:
+        return Check("CiteFlow checkout", False, f"at {tag}, need {CITEFLOW_TAG}", CITEFLOW_HINT)
+    if not probes.exists(probes.citeflow_python):
+        return Check("CiteFlow checkout", False, "no .venv in the checkout", CITEFLOW_HINT)
+    return Check("CiteFlow checkout", True, f"at {CITEFLOW_TAG}, with its own .venv")
+
+
 def _check_ollama(env: Mapping[str, str], probes: Probes) -> Check:
     url = env.get("CITETUNE_OLLAMA_URL", DEFAULT_OLLAMA_URL).rstrip("/")
     try:
@@ -170,6 +195,7 @@ def run_checks(env: Mapping[str, str], probes: Probes) -> list[Check]:
         _check_gpu(probes),
         _check_torch(probes),
         _check_llama_cpp(probes),
+        _check_citeflow(probes),
         _check_ollama(env, probes),
     ]
 

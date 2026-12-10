@@ -12,6 +12,9 @@ VENV = "VENV/python.exe"
 TORCH = f"{VENV} -c import torch; print(torch.__version__, torch.cuda.is_available())"
 QUANTIZE = "TOOLS/llama-quantize.exe"
 CONVERT = "TOOLS/convert_hf_to_gguf.py"
+CITEFLOW = "CF"
+CF_PYTHON = "CF/.venv/python.exe"
+CF_TAG = "git -C CF describe --tags --exact-match"
 
 
 def make_probes(
@@ -47,16 +50,19 @@ def make_probes(
         venv_python=VENV,
         llama_quantize=QUANTIZE,
         llama_convert=CONVERT,
+        citeflow_dir=CITEFLOW,
+        citeflow_python=CF_PYTHON,
     )
 
 
 def healthy_probes() -> Probes:
     return make_probes(
         on_path={"nvidia-smi": "nvidia-smi", "ollama": "ollama"},
-        existing={VENV, QUANTIZE, CONVERT},
+        existing={VENV, QUANTIZE, CONVERT, CITEFLOW, CF_PYTHON},
         commands={
             SMI: "NVIDIA GeForce RTX 3080, 610.88, 10240 MiB",
             TORCH: "2.15.0+cu132 True",
+            CF_TAG: "v0.9-deploy-ready",
         },
         tags={"models": [{"name": "qwen3:8b"}]},
     )
@@ -96,6 +102,22 @@ def test_missing_llama_cpp_tools_give_the_fetch_command() -> None:
     check = by_name(run_checks({}, make_probes()))["llama.cpp tools"]
     assert not check.ok
     assert "llama_cpp.py --fetch" in check.hint
+
+
+@pytest.mark.parametrize(
+    ("existing", "tag", "detail"),
+    [
+        (set(), "v0.9-deploy-ready", "not in .tools/citeflow"),
+        ({CITEFLOW, CF_PYTHON}, "v1.0", "at v1.0, need v0.9-deploy-ready"),
+        ({CITEFLOW, CF_PYTHON}, None, "at no tag, need v0.9-deploy-ready"),
+        ({CITEFLOW}, "v0.9-deploy-ready", "no .venv in the checkout"),
+    ],
+)
+def test_citeflow_checkout_problems(existing: set[str], tag: str | None, detail: str) -> None:
+    commands = {CF_TAG: tag} if tag else {}
+    check = by_name(run_checks({}, make_probes(existing=existing, commands=commands)))
+    assert check["CiteFlow checkout"].detail == detail
+    assert "git clone --branch v0.9-deploy-ready" in check["CiteFlow checkout"].hint
 
 
 def test_ollama_unreachable_when_not_installed() -> None:
