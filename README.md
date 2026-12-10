@@ -10,7 +10,7 @@ CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so
 
 ## Status
 
-Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. No training data, real training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. Phase 1 (training data) is built: a code oracle runs through CiteFlow's own agent loop and scorer and gives 2,100 scored trajectories over 9 scenario families, with no overlap with CiteFlow's golden sets. No real training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -40,6 +40,16 @@ GPU smoke test (downloads Qwen3-1.7B, about 4 GB, into `data\hf\`; do not run it
 
 ```powershell
 .venv\Scripts\python.exe -m citetune.smoke
+```
+
+Training data (needs the CiteFlow checkout at tag `v0.9-deploy-ready` in `.tools\citeflow` with its own `.venv`; `tools\check_env.py` says how). Writes to `data	rain\`, then checks counts and overlap with the golden sets:
+
+```powershell
+$env:PYTHONPATH = ".;.tools\citeflow"; .tools\citeflow\.venv\Scripts\python.exe -m citetune.data.generate
+```
+
+```powershell
+$env:PYTHONPATH = ".;.tools\citeflow"; .tools\citeflow\.venv\Scripts\python.exe -m citetune.data.check
 ```
 
 Checks:

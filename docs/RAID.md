@@ -9,7 +9,7 @@ Started 2026-12-10, in Phase 0.
 | Id | Risk | Likelihood | Impact | Mitigation | Status |
 |---|---|---|---|---|---|
 | R-01 | 10 GB VRAM is too small for 4B with long agent contexts | Medium | High | QLoRA, gradient checkpointing, trimmed tool results; fall back to 1.7B | Open |
-| R-02 | The model learns the synthetic layouts, not the behavior | Medium | High | New seeds, vendors and layouts for the sealed set; error analysis by family | Open |
+| R-02 | The model learns the synthetic layouts, not the behavior | Medium | High | New seeds, vendors and injection texts for the sealed set; error analysis by family. The three CiteFlow layouts stay the same in training and test (D-019), so layout is not tested | Open |
 | R-03 | The tool-call format breaks after GGUF export, so tool calls fail silently | Medium | High | Modelfile template from the Ollama `qwen3` model; Phase 4 template check on real CiteFlow runs before scoring | Open |
 | R-04 | Overfitting to the oracle's templated reasons | Medium | Low | Ablation without reasons; the scorer does not grade reason text | Open |
 | R-05 | The gain appears only on families that were over-sampled | Medium | Medium | Report per family; one family under-sampled on purpose | Open |
@@ -19,6 +19,7 @@ Started 2026-12-10, in Phase 0.
 | R-09 | A copyleft dependency is added by mistake (Unsloth's wheel ships AGPL code) | Low | Medium | License report on every install; Unsloth not used (D-004) | Open |
 | R-10 | The 4-bit merge path is used by mistake and hurts argument accuracy | Low | Medium | Export merges into the 16-bit base only | Open |
 | R-11 | Disk space runs short (base models, merged copies, GGUF files) | Medium | Low | Caches and outputs in `data/`; delete merged F16 copies after quantizing | Open |
+| R-12 | The CiteFlow dev set has no partial_delivery, price_higher or qty_higher scenarios, so dev-set results do not cover those families | High | Medium | Report dev results as 6 families only; the sealed set covers all 9 (D-025) | Open |
 
 ## Assumptions
 
@@ -34,9 +35,9 @@ Started 2026-12-10, in Phase 0.
 
 | Id | Issue | Raised | Action | Status |
 |---|---|---|---|---|
-| I-01 | CiteFlow's runner reads only `dev` and `heldout` from its own folder, and its universe builder reads one fixed `facts.json`; training data and the sealed set need other files | 2026-12-10 | Use CiteFlow functions as a library without editing CiteFlow files (`TRD.md` section 4); check in Phases 1 and 5 | Open |
+| I-01 | CiteFlow's runner reads only `dev` and `heldout` from its own folder, and its universe builder reads one fixed `facts.json`; training data and the sealed set need other files | 2026-12-10 | Use CiteFlow functions as a library without editing CiteFlow files (`TRD.md` section 4); check in Phases 1 and 5. Phase 1: training data built through `run_one` with facts and injections swapped in the process (D-020, D-021) | Open |
 | I-02 | transformers downloads and runs Hub kernel code by default; the first smoke run did so | 2026-12-10 | Turned off with `USE_HUB_KERNELS=NO` and a test (D-015) | Closed 2026-12-10 |
-| I-03 | Qwen3's Hugging Face chat template has no generation markers, so TRL cannot mask the loss to assistant tokens with its built-in option; the smoke run trained on all tokens | 2026-12-10 | Mask the loss to assistant turns in Phase 1 or 3 (own collator or a template with markers) and record the choice | Open |
+| I-03 | Qwen3's Hugging Face chat template has no generation markers, so TRL cannot mask the loss to assistant tokens with its built-in option; the smoke run trained on all tokens | 2026-12-10 | Mask the loss to assistant turns in Phase 1 or 3 (own collator or a template with markers) and record the choice. Phase 1: samples are split into prompt and completion rendered as Ollama renders them (D-024); the masking itself is built in Phase 3 | Open |
 
 ## Dependencies
 
@@ -44,7 +45,7 @@ Started 2026-12-10, in Phase 0.
 |---|---|---|---|
 | D-01 | NVIDIA driver with CUDA support for PyTorch | Phase 0 | In place (driver 610.88, RTX 3080 10 GB, checked 2026-12-10) |
 | D-02 | Ollama | Phase 0 | In place (0.40.21, checked 2026-12-10) |
-| D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Tag exists in the local CiteFlow repository |
+| D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Clean clone at the tag in `.tools/citeflow` with its own venv (D-020) |
 | D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Qwen3-1.7B downloaded to `data/hf/` (2026-12-10); 4B and 8B not yet |
 | D-05 | Pinned llama.cpp release files | Phase 0 | Build b13146 fetched and checked (2026-12-10) |
 | D-06 | GitHub repository and Actions | Phase 0 close | In place (private, first CI run passed 2026-12-10, D-018) |
