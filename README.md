@@ -10,7 +10,7 @@ CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so
 
 ## Status
 
-Phase 0 (repository, tooling, GPU smoke test) is in progress. No training data, training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. No training data, real training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -21,7 +21,7 @@ py -3.13 -m venv .venv
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cu130
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cu132
 ```
 
 ```powershell
@@ -29,7 +29,17 @@ Copy-Item .env.example .env
 ```
 
 ```powershell
+.venv\Scripts\python.exe tools\llama_cpp.py --fetch
+```
+
+```powershell
 .venv\Scripts\python.exe tools\check_env.py
+```
+
+GPU smoke test (downloads Qwen3-1.7B, about 4 GB, into `data\hf\`; do not run it while another job uses the GPU):
+
+```powershell
+.venv\Scripts\python.exe -m citetune.smoke
 ```
 
 Checks:

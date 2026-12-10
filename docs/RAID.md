@@ -27,14 +27,16 @@ Started 2026-12-10, in Phase 0.
 | A-01 | Code-made trajectories teach the behavior that the scorer measures | Phase 3 dev results against Phase 2 baselines | Open |
 | A-02 | CiteFlow's runner and scorer can score a fine-tuned Ollama model with no change | Phase 4 template check and Phase 2 baseline runs | Open |
 | A-03 | The sealed set can be run through CiteFlow's `run_one` without editing CiteFlow files | Phase 5 comparison against the CLI on one dev scenario | Open |
-| A-04 | Qwen3 models are Apache-2.0 | Model cards checked 2026-12-10 (D-007) | Accepted |
-| A-05 | The Ollama `qwen3` template works for a GGUF made from a fine-tuned Qwen3 | Phase 0 smoke test, then Phase 4 | Open |
+| A-04 | Qwen3 models are Apache-2.0 | Model cards checked 2026-12-10 (D-009) | Accepted |
+| A-05 | The Ollama `qwen3` template works for a GGUF made from a fine-tuned Qwen3 | Phase 0 smoke test (one tool call parsed, 2026-12-10, D-017), then Phase 4 on real CiteFlow runs | Open |
 
 ## Issues
 
 | Id | Issue | Raised | Action | Status |
 |---|---|---|---|---|
 | I-01 | CiteFlow's runner reads only `dev` and `heldout` from its own folder, and its universe builder reads one fixed `facts.json`; training data and the sealed set need other files | 2026-12-10 | Use CiteFlow functions as a library without editing CiteFlow files (`TRD.md` section 4); check in Phases 1 and 5 | Open |
+| I-02 | transformers downloads and runs Hub kernel code by default; the first smoke run did so | 2026-12-10 | Turned off with `USE_HUB_KERNELS=NO` and a test (D-015) | Closed 2026-12-10 |
+| I-03 | Qwen3's Hugging Face chat template has no generation markers, so TRL cannot mask the loss to assistant tokens with its built-in option; the smoke run trained on all tokens | 2026-12-10 | Mask the loss to assistant turns in Phase 1 or 3 (own collator or a template with markers) and record the choice | Open |
 
 ## Dependencies
 
@@ -43,7 +45,7 @@ Started 2026-12-10, in Phase 0.
 | D-01 | NVIDIA driver with CUDA support for PyTorch | Phase 0 | In place (driver 610.88, RTX 3080 10 GB, checked 2026-12-10) |
 | D-02 | Ollama | Phase 0 | In place (0.40.21, checked 2026-12-10) |
 | D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Tag exists in the local CiteFlow repository |
-| D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Not downloaded |
-| D-05 | Pinned llama.cpp release files | Phase 0 | Not fetched |
+| D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Qwen3-1.7B downloaded to `data/hf/` (2026-12-10); 4B and 8B not yet |
+| D-05 | Pinned llama.cpp release files | Phase 0 | Build b13146 fetched and checked (2026-12-10) |
 | D-06 | GitHub repository and Actions | Phase 0 close | Not created |
 | D-07 | A separate session to make the sealed set | Phase 5 | Not started |
