@@ -47,5 +47,5 @@ Started 2026-12-10, in Phase 0.
 | D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Tag exists in the local CiteFlow repository |
 | D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Qwen3-1.7B downloaded to `data/hf/` (2026-12-10); 4B and 8B not yet |
 | D-05 | Pinned llama.cpp release files | Phase 0 | Build b13146 fetched and checked (2026-12-10) |
-| D-06 | GitHub repository and Actions | Phase 0 close | Not created |
+| D-06 | GitHub repository and Actions | Phase 0 close | In place (private, first CI run passed 2026-12-10, D-018) |
 | D-07 | A separate session to make the sealed set | Phase 5 | Not started |
