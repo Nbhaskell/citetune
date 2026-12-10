@@ -19,6 +19,42 @@ from trl.trainer.sft_config import SFTConfig
 from trl.trainer.sft_trainer import SFTTrainer
 
 
+def tail_loss(
+    logits: torch.Tensor, labels: torch.Tensor, num_items: torch.Tensor | int | None = None
+) -> torch.Tensor:
+    """Next-token loss when `logits` hold only the last K positions of the sequence. Equal to the
+    full-sequence loss as long as every labelled token is in the last K - 1 positions."""
+    k, vocab = logits.shape[1], logits.shape[2]
+    target = labels[:, labels.shape[1] - k + 1 :]
+    total = torch.nn.functional.cross_entropy(
+        logits[:, :-1].float().reshape(-1, vocab),
+        target.reshape(-1).to(logits.device),
+        ignore_index=-100,
+        reduction="sum",
+    )
+    count = num_items if num_items is not None else (target != -100).sum()
+    return total / count
+
+
+class TailLossTrainer(SFTTrainer):
+    """Computes logits only from the first labelled token on (`logits_to_keep`). With the loss on
+    the reply only, this skips the vocabulary logits of the prompt, which do not fit in 10 GB."""
+
+    def compute_loss(
+        self,
+        model: torch.nn.Module,
+        inputs: dict[str, torch.Tensor],
+        return_outputs: bool = False,
+        num_items_in_batch: torch.Tensor | int | None = None,
+    ) -> torch.Tensor | tuple[torch.Tensor, object]:
+        labels = inputs["labels"]
+        first = int((labels != -100).any(dim=0).nonzero().min())
+        forward = {k: v for k, v in inputs.items() if k != "labels"}
+        outputs = model(**forward, logits_to_keep=labels.shape[1] - first + 1)
+        loss = tail_loss(outputs.logits, labels, num_items_in_batch)
+        return (loss, outputs) if return_outputs else loss
+
+
 @dataclass(frozen=True)
 class TrainSettings:
     base_model: str
@@ -65,7 +101,8 @@ def train(
     else:
         dataset = Dataset.from_list(list(rows))
     evaluate = bool(eval_rows) and settings.eval_steps > 0
-    trainer = SFTTrainer(
+    trainer_class = SFTTrainer if rows is None else TailLossTrainer
+    trainer = trainer_class(
         model=model,
         processing_class=tokenizer,
         train_dataset=dataset,
