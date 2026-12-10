@@ -126,8 +126,9 @@ def render_prompt(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -
 
 
 def render_completion(message: dict[str, Any]) -> str:
-    """What the model writes for one assistant turn: empty thinking, the reason, the call."""
-    return f"{EMPTY_THINK}{message['content']}\n{tool_calls_text(message)}{IM_END}"
+    """What the model writes for one turn: empty thinking, the reason if any, the call."""
+    reason = f"{message['content']}\n" if message["content"] else ""
+    return f"{EMPTY_THINK}{reason}{tool_calls_text(message)}{IM_END}"
 
 
 def samples(trajectory: dict[str, Any]) -> list[dict[str, str]]:

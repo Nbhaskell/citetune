@@ -71,10 +71,10 @@ def export_base(size: str) -> Path:
     return export(snapshot, out, ollama_name(size))
 
 
-def run_dev(size: str) -> Path:
+def run_dev(model: str) -> Path:
     check_checkout()
     before = set(CITEFLOW_RUNS.iterdir())
-    args, env = run_command(ollama_name(size), os.environ)
+    args, env = run_command(model, os.environ)
     try:
         subprocess.run(args, cwd=CITEFLOW, env=env, check=True)
     finally:  # a stopped run still leaves a resumable file; move it out either way
@@ -110,7 +110,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.step == "export":
         print(export_base(args.size))
     elif args.step == "run":
-        run_dev(args.size)
+        run_dev(ollama_name(args.size))
     else:
         print(report())
     return 0

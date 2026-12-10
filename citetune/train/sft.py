@@ -1,15 +1,20 @@
-"""Supervised LoRA fine-tuning with PEFT + TRL on chat examples with tool calls."""
+"""Supervised LoRA or QLoRA fine-tuning with PEFT + TRL.
+
+Phase 0 passes a JSONL file of chat examples; Phase 3 passes prompt-completion rows from
+citetune.train.render, so TRL puts the loss on the completion only (RAID I-03).
+"""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
-from datasets import load_dataset
+from datasets import Dataset, load_dataset
 from peft import LoraConfig
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from trl.trainer.sft_config import SFTConfig
 from trl.trainer.sft_trainer import SFTTrainer
 
@@ -21,24 +26,50 @@ class TrainSettings:
     data: Path
     out_dir: Path
     max_steps: int = 10
+    epochs: float | None = None  # when set, train this many epochs instead of max_steps
     learning_rate: float = 2e-4
     lora_r: int = 8
     lora_alpha: int = 16
     max_length: int = 1024
+    grad_accum: int = 1
+    qlora: bool = False
+    eval_steps: int = 0
+    logging_steps: int = 1
     seed: int = 0
 
 
-def train(settings: TrainSettings) -> Path:
-    """Train a LoRA adapter on the 16-bit base and save it with its settings and loss log."""
+def train(
+    settings: TrainSettings,
+    rows: Sequence[dict[str, str]] | None = None,
+    eval_rows: Sequence[dict[str, str]] | None = None,
+) -> Path:
+    """Train a LoRA adapter and save it with its settings and loss log."""
     tokenizer = AutoTokenizer.from_pretrained(settings.base_model, revision=settings.revision)
+    quant = None
+    if settings.qlora:
+        quant = BitsAndBytesConfig(  # type: ignore[no-untyped-call]
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_use_double_quant=True,
+        )
     model = AutoModelForCausalLM.from_pretrained(
-        settings.base_model, revision=settings.revision, dtype=torch.bfloat16, device_map="cuda"
+        settings.base_model,
+        revision=settings.revision,
+        dtype=torch.bfloat16,
+        device_map="cuda",
+        quantization_config=quant,
     )
-    dataset = load_dataset("json", data_files=str(settings.data), split="train")
+    if rows is None:
+        dataset = load_dataset("json", data_files=str(settings.data), split="train")
+    else:
+        dataset = Dataset.from_list(list(rows))
+    evaluate = bool(eval_rows) and settings.eval_steps > 0
     trainer = SFTTrainer(
         model=model,
         processing_class=tokenizer,
         train_dataset=dataset,
+        eval_dataset=Dataset.from_list(list(eval_rows)) if evaluate and eval_rows else None,
         peft_config=LoraConfig(
             r=settings.lora_r,
             lora_alpha=settings.lora_alpha,
@@ -47,13 +78,20 @@ def train(settings: TrainSettings) -> Path:
         ),
         args=SFTConfig(
             output_dir=str(settings.out_dir / "checkpoints"),
-            max_steps=settings.max_steps,
+            max_steps=-1 if settings.epochs else settings.max_steps,
+            num_train_epochs=settings.epochs or 1.0,
             learning_rate=settings.learning_rate,
+            lr_scheduler_type="cosine",
+            warmup_steps=10,
             per_device_train_batch_size=1,
+            per_device_eval_batch_size=1,
+            gradient_accumulation_steps=settings.grad_accum,
             gradient_checkpointing=True,
             bf16=True,
             max_length=settings.max_length,
-            logging_steps=1,
+            logging_steps=settings.logging_steps,
+            eval_strategy="steps" if evaluate else "no",
+            eval_steps=settings.eval_steps or None,
             save_strategy="no",
             report_to="none",
             seed=settings.seed,
@@ -62,9 +100,12 @@ def train(settings: TrainSettings) -> Path:
     trainer.train()
     adapter = settings.out_dir / "adapter"
     trainer.save_model(str(adapter))
+    history = trainer.state.log_history
     record = {
         **{k: str(v) for k, v in asdict(settings).items()},
-        "loss": [e["loss"] for e in trainer.state.log_history if "loss" in e],
+        "loss": [[e["step"], e["loss"]] for e in history if "loss" in e],
+        "eval_loss": [[e["step"], e["eval_loss"]] for e in history if "eval_loss" in e],
+        "steps": trainer.state.global_step,
         "torch": torch.__version__,
     }
     (settings.out_dir / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
