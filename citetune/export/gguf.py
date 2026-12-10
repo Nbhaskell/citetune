@@ -46,6 +46,13 @@ def render_modelfile(gguf: Path, template: str) -> str:
     return f"FROM {gguf.resolve()}\n{body.strip()}\n"
 
 
+def write_modelfile(path: Path, gguf: Path) -> Path:
+    """LF line ends: Ollama keeps a CR in the template, which changes the prompt text."""
+    template = MODELFILE_TEMPLATE.read_text(encoding="utf-8")
+    path.write_text(render_modelfile(gguf, template), encoding="utf-8", newline="\n")
+    return path
+
+
 def export(merged: Path, out_dir: Path, ollama_name: str) -> Path:
     """Convert, quantize and create the Ollama model. Returns the quantized GGUF path."""
     f16 = out_dir / "model-f16.gguf"
@@ -54,8 +61,6 @@ def export(merged: Path, out_dir: Path, ollama_name: str) -> Path:
     subprocess.run(convert_command(merged, f16), check=True, env=env)
     subprocess.run(quantize_command(f16, quantized), check=True)
     f16.unlink()  # the F16 copy is large and not needed after quantizing (RAID R-11)
-    modelfile = out_dir / "Modelfile"
-    template = MODELFILE_TEMPLATE.read_text(encoding="utf-8")
-    modelfile.write_text(render_modelfile(quantized, template), encoding="utf-8")
+    modelfile = write_modelfile(out_dir / "Modelfile", quantized)
     subprocess.run(["ollama", "create", ollama_name, "-f", str(modelfile)], check=True)
     return quantized

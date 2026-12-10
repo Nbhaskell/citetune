@@ -2,7 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from citetune.export.gguf import MODELFILE_TEMPLATE, QUANT, quantize_command, render_modelfile
+from citetune.export.gguf import (
+    MODELFILE_TEMPLATE,
+    QUANT,
+    quantize_command,
+    render_modelfile,
+    write_modelfile,
+)
 from citetune.smoke import check_request, tool_call_from
 
 
@@ -19,6 +25,12 @@ def test_tracked_modelfile_has_the_qwen3_tool_call_format() -> None:
     assert "<tool_call>" in text
     assert ".Tools" in text
     assert "FROM" not in render_modelfile(Path("x"), text).splitlines()[1]
+
+
+def test_modelfile_is_written_with_lf_line_ends(tmp_path: Path) -> None:
+    path = write_modelfile(tmp_path / "Modelfile", tmp_path / "m.gguf")
+    data = path.read_bytes()
+    assert b"\r" not in data and b"TEMPLATE" in data
 
 
 def test_quantize_is_q4_k_m() -> None:
