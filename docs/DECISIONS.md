@@ -46,3 +46,6 @@ GGUF conversion and quantization use llama.cpp build `b13146` (MIT). `tools/llam
 
 ### D-013. Secret scan with a pinned gitleaks kept inside the project
 `tools/secret_scan.py` downloads gitleaks 8.30.1 into the git-ignored `.tools/` folder and checks it against pinned SHA-256 values, as in CiteFlow (D-013). It uses the built-in rules with no allowlist (`.gitleaks.toml`), scans staged files in the pre-commit hook and the full history in CI, and always redacts findings. A missing gitleaks fails the hook instead of skipping it. Checked on 2026-12-10: a staged file with an invented token-shaped string was refused. The `tools/llama_cpp.py` fetch reuses its checksum function.
+
+### D-014. CI runs lint and tests only
+`.github/workflows/ci.yml` has one Python job: install the pins with the CPU build of PyTorch (D-007), ruff check, ruff format check, mypy, pytest, the personal-information check over all files, and the secret scan over the full history (`fetch-depth: 0`). No GPU, model, CiteFlow checkout or llama.cpp download is needed. There is no web job (D-005). Actions pinned to the major tags `actions/checkout@v7` and `actions/setup-python@v7` (latest on 2026-12-10). The first CI run is recorded after the repository is created on GitHub.
