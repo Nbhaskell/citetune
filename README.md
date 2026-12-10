@@ -10,7 +10,7 @@ CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so
 
 ## Status
 
-Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. Phase 1 (training data) is built: a code oracle runs through CiteFlow's own agent loop and scorer and gives 2,100 scored trajectories over 9 scenario families, with no overlap with CiteFlow's golden sets. No real training runs or evaluation results exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. Phase 1 (training data) is built: a code oracle runs through CiteFlow's own agent loop and scorer and gives 2,100 scored trajectories over 9 scenario families, with no overlap with CiteFlow's golden sets. Phase 2 (baselines) is measured: base Qwen3-1.7B and 4B on CiteFlow's dev set, in `reports/dev-baselines.md`. No training runs exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -50,6 +50,20 @@ $env:PYTHONPATH = ".;.tools\citeflow"; .tools\citeflow\.venv\Scripts\python.exe 
 
 ```powershell
 $env:PYTHONPATH = ".;.tools\citeflow"; .tools\citeflow\.venv\Scripts\python.exe -m citetune.data.check
+```
+
+Baselines (base model to Ollama, CiteFlow dev run with 3 passes, then the report in `reports\dev-baselines.md`; uses the GPU):
+
+```powershell
+.venv\Scripts\python.exe -m citetune.baseline export 4b
+```
+
+```powershell
+.venv\Scripts\python.exe -m citetune.baseline run 4b
+```
+
+```powershell
+.venv\Scripts\python.exe -m citetune.baseline report
 ```
 
 Checks:
