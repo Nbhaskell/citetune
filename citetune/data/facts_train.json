@@ -1,0 +1,220 @@
+{
+  "note": "SYNTHETIC TEST DATA for CiteTune training scenarios. Every vendor, name, address, phone number, email, item and bank detail is invented. Phones use 555-01xx, emails use example.com, ZIP codes use the unassigned 00xxx range, bank routing and account values start with SYN- and are not real numbers. The business is the invented business of CiteFlow's universe/facts.json at tag v0.9-deploy-ready; the vendors (T01-T10, Y01-Y04) are new and do not appear in CiteFlow's golden sets. Prices are in integer cents.",
+  "schema": 1,
+  "as_of": "2026-11-30",
+  "business": {
+    "name": "Kestrel Hollow Plumbing",
+    "kind": "residential plumbing service",
+    "address": {"street": "22 Millrace Lane", "city": "Alderbrook", "state": "OR", "zip": "00171"},
+    "phone": "555-0171",
+    "email": "kestrelhollow@example.com",
+    "ap_email": "payables@kestrelhollow.example.com",
+    "currency": "USD",
+    "sales_tax_rate_bp": 700
+  },
+  "purchase_orders": {"prefix": "PO-", "start": 5200, "count": 40, "date_range": ["2026-09-01", "2026-11-20"]},
+  "vendors": [
+    {
+      "id": "T01", "name": "Briarwood Pipe & Fitting Co.",
+      "aliases": ["Briarwood Pipe and Fitting", "BRIARWOOD PIPE & FITTING CO", "Briarwood Pipe Co"],
+      "category": "SUPPLIES", "terms_days": 30,
+      "address": {"street": "81 Tannery Road", "city": "Briarwood", "state": "OR", "zip": "00231"},
+      "phone": "555-0161", "email": "invoices@briarwoodpipe.example.com",
+      "invoice_prefix": "BPF-", "invoice_start": 11200,
+      "items": [
+        {"sku": "T01-01", "description": "PEX tubing, 1/2 in. x 100 ft", "unit_price_cents": 4150, "taxable": true},
+        {"sku": "T01-02", "description": "PEX crimp ring, 1/2 in. (50)", "unit_price_cents": 1275, "taxable": true},
+        {"sku": "T01-03", "description": "Brass elbow, 3/4 in.", "unit_price_cents": 640, "taxable": true},
+        {"sku": "T01-04", "description": "CPVC pipe, 1 in. x 10 ft", "unit_price_cents": 1580, "taxable": true},
+        {"sku": "T01-05", "description": "Gate valve, 1 in.", "unit_price_cents": 2390, "taxable": true},
+        {"sku": "T01-06", "description": "Pipe dope, 8 oz", "unit_price_cents": 615, "taxable": true}
+      ],
+      "bank": {"bank_name": "Tannery Creek Savings (invented)", "account_name": "Briarwood Pipe & Fitting Co.", "routing": "SYN-RT-2100", "account": "SYN-AC-210100"}
+    },
+    {
+      "id": "T02", "name": "Gullcrest Water Systems",
+      "aliases": ["Gullcrest Water Sys.", "GULLCREST WATER SYSTEMS"],
+      "category": "SUPPLIES", "terms_days": 30,
+      "address": {"street": "9 Harbor Spur", "city": "Gullcrest", "state": "OR", "zip": "00242"},
+      "phone": "555-0162", "email": "billing@gullcrestwater.example.com",
+      "invoice_prefix": "GWS-", "invoice_start": 3300,
+      "items": [
+        {"sku": "T02-01", "description": "Water softener, 32k grain", "unit_price_cents": 54900, "taxable": true},
+        {"sku": "T02-02", "description": "Sediment filter cartridge", "unit_price_cents": 1290, "taxable": true},
+        {"sku": "T02-03", "description": "Expansion tank, 2 gal", "unit_price_cents": 4475, "taxable": true},
+        {"sku": "T02-04", "description": "Pressure gauge, 0-100 psi", "unit_price_cents": 1150, "taxable": true},
+        {"sku": "T02-05", "description": "Softener salt, 40 lb", "unit_price_cents": 760, "taxable": true}
+      ],
+      "bank": {"bank_name": "Coastline Mutual Bank (invented)", "account_name": "Gullcrest Water Systems", "routing": "SYN-RT-2200", "account": "SYN-AC-220200"}
+    },
+    {
+      "id": "T03", "name": "Hollis Ridge Equipment Repair",
+      "aliases": ["Hollis Ridge Equip. Repair", "HOLLIS RIDGE REPAIR"],
+      "category": "REPAIRS", "terms_days": 14,
+      "address": {"street": "140 Quarry Lane", "city": "Hollis Ridge", "state": "OR", "zip": "00253"},
+      "phone": "555-0163", "email": "office@hollisridge.example.com",
+      "invoice_prefix": "HR-", "invoice_start": 860,
+      "items": [
+        {"sku": "T03-01", "description": "Drain machine service", "unit_price_cents": 18500, "taxable": false},
+        {"sku": "T03-02", "description": "Pipe threader blade set", "unit_price_cents": 6900, "taxable": true},
+        {"sku": "T03-03", "description": "Camera head repair", "unit_price_cents": 32500, "taxable": false},
+        {"sku": "T03-04", "description": "Press tool calibration", "unit_price_cents": 9500, "taxable": false}
+      ],
+      "bank": {"bank_name": "Quarry State Bank (invented)", "account_name": "Hollis Ridge Equipment Repair", "routing": "SYN-RT-2300", "account": "SYN-AC-230300"}
+    },
+    {
+      "id": "T04", "name": "Larkfield Print Studio",
+      "aliases": ["Larkfield Print", "LARKFIELD PRINT STUDIO LLC"],
+      "category": "MARKETING", "terms_days": 14,
+      "address": {"street": "3 Gallery Row", "city": "Larkfield", "state": "OR", "zip": "00264"},
+      "phone": "555-0164", "email": "orders@larkfieldprint.example.com",
+      "invoice_prefix": "LPS-", "invoice_start": 5120,
+      "items": [
+        {"sku": "T04-01", "description": "Door hangers (500)", "unit_price_cents": 8900, "taxable": true},
+        {"sku": "T04-02", "description": "Van door magnet, pair", "unit_price_cents": 7400, "taxable": true},
+        {"sku": "T04-03", "description": "Service flyers (1000)", "unit_price_cents": 11800, "taxable": true},
+        {"sku": "T04-04", "description": "Yard sign with stake", "unit_price_cents": 2350, "taxable": true}
+      ],
+      "bank": {"bank_name": "Gallery Row Credit Union (invented)", "account_name": "Larkfield Print Studio", "routing": "SYN-RT-2400", "account": "SYN-AC-240400"}
+    },
+    {
+      "id": "T05", "name": "Tidewell Janitorial Supply",
+      "aliases": ["Tidewell Janitorial", "TIDEWELL JANITORIAL SUPPLY"],
+      "category": "CLEANING", "terms_days": 15,
+      "address": {"street": "57 Dockside Ave", "city": "Tidewell", "state": "OR", "zip": "00275"},
+      "phone": "555-0165", "email": "accounts@tidewelljan.example.com",
+      "invoice_prefix": "TJ", "invoice_start": 4410,
+      "items": [
+        {"sku": "T05-01", "description": "Shop towels, case", "unit_price_cents": 3290, "taxable": true},
+        {"sku": "T05-02", "description": "Degreaser, 1 gal", "unit_price_cents": 1880, "taxable": true},
+        {"sku": "T05-03", "description": "Nitrile gloves, box (100)", "unit_price_cents": 1425, "taxable": true},
+        {"sku": "T05-04", "description": "Floor drop cloth, 9 x 12 ft", "unit_price_cents": 2160, "taxable": true}
+      ],
+      "bank": {"bank_name": "Dockside Federal (invented)", "account_name": "Tidewell Janitorial Supply", "routing": "SYN-RT-2500", "account": "SYN-AC-250500"}
+    },
+    {
+      "id": "T06", "name": "Copperton Fleet Service",
+      "aliases": ["Copperton Fleet", "COPPERTON FLEET SERVICE"],
+      "category": "VEHICLE", "terms_days": 15,
+      "address": {"street": "200 Depot Street", "city": "Copperton", "state": "OR", "zip": "00286"},
+      "phone": "555-0166", "email": "service@coppertonfleet.example.com",
+      "invoice_prefix": "CFS-", "invoice_start": 77100,
+      "items": [
+        {"sku": "T06-01", "description": "Van oil change", "unit_price_cents": 8950, "taxable": false},
+        {"sku": "T06-02", "description": "Brake pad set, front", "unit_price_cents": 15400, "taxable": true},
+        {"sku": "T06-03", "description": "Tire rotation", "unit_price_cents": 4500, "taxable": false},
+        {"sku": "T06-04", "description": "Wiper blades, pair", "unit_price_cents": 3100, "taxable": true}
+      ],
+      "bank": {"bank_name": "Depot Street Bank (invented)", "account_name": "Copperton Fleet Service", "routing": "SYN-RT-2600", "account": "SYN-AC-260600"}
+    },
+    {
+      "id": "T07", "name": "Pinegate Scheduling Software",
+      "aliases": ["Pinegate Software", "PINEGATE SCHEDULING"],
+      "category": "SOFTWARE", "terms_days": 7,
+      "address": {"street": "12 Cedar Court", "city": "Pinegate", "state": "OR", "zip": "00297"},
+      "phone": "555-0167", "email": "billing@pinegate.example.com",
+      "invoice_prefix": "PG-", "invoice_start": 301000,
+      "items": [
+        {"sku": "T07-01", "description": "Dispatch plan, monthly", "unit_price_cents": 6900, "taxable": false},
+        {"sku": "T07-02", "description": "Extra technician seat", "unit_price_cents": 1900, "taxable": false},
+        {"sku": "T07-03", "description": "SMS reminder pack", "unit_price_cents": 1500, "taxable": false}
+      ],
+      "bank": {"bank_name": "Cedar Court Trust (invented)", "account_name": "Pinegate Scheduling Software", "routing": "SYN-RT-2700", "account": "SYN-AC-270700"}
+    },
+    {
+      "id": "T08", "name": "Ashby Lane Bookkeeping",
+      "aliases": ["Ashby Lane Books", "ASHBY LANE BOOKKEEPING"],
+      "category": "PROFESSIONAL", "terms_days": 15,
+      "address": {"street": "44 Ashby Lane", "city": "Alderbrook", "state": "OR", "zip": "00172"},
+      "phone": "555-0168", "email": "hello@ashbylane.example.com",
+      "invoice_prefix": "AL", "invoice_start": 1840,
+      "items": [
+        {"sku": "T08-01", "description": "Monthly bookkeeping", "unit_price_cents": 42500, "taxable": false},
+        {"sku": "T08-02", "description": "Payroll run", "unit_price_cents": 9500, "taxable": false},
+        {"sku": "T08-03", "description": "Quarterly tax filing", "unit_price_cents": 27500, "taxable": false}
+      ],
+      "bank": {"bank_name": "Alderbrook Community Bank (invented)", "account_name": "Ashby Lane Bookkeeping", "routing": "SYN-RT-2800", "account": "SYN-AC-280800"}
+    },
+    {
+      "id": "T09", "name": "Stonebrook Heating Wholesale",
+      "aliases": ["Stonebrook Heating Whsle", "STONEBROOK HEATING"],
+      "category": "SUPPLIES", "terms_days": 30,
+      "address": {"street": "610 Kiln Road", "city": "Stonebrook", "state": "OR", "zip": "00308"},
+      "phone": "555-0169", "email": "ar@stonebrookheat.example.com",
+      "invoice_prefix": "SHW-", "invoice_start": 2210,
+      "items": [
+        {"sku": "T09-01", "description": "Tankless heater, 9 gpm", "unit_price_cents": 128900, "taxable": true},
+        {"sku": "T09-02", "description": "Anode rod, magnesium", "unit_price_cents": 3450, "taxable": true},
+        {"sku": "T09-03", "description": "Gas flex connector, 24 in.", "unit_price_cents": 2280, "taxable": true},
+        {"sku": "T09-04", "description": "T&P relief valve", "unit_price_cents": 1990, "taxable": true},
+        {"sku": "T09-05", "description": "Vent pipe, 3 in. x 5 ft", "unit_price_cents": 3675, "taxable": true}
+      ],
+      "bank": {"bank_name": "Kiln Valley Bank (invented)", "account_name": "Stonebrook Heating Wholesale", "routing": "SYN-RT-2900", "account": "SYN-AC-290900"}
+    },
+    {
+      "id": "T10", "name": "Redfern Safety Goods",
+      "aliases": ["Redfern Safety", "REDFERN SAFETY GOODS INC"],
+      "category": "SUPPLIES", "terms_days": 20,
+      "address": {"street": "5 Signal Hill", "city": "Redfern", "state": "OR", "zip": "00319"},
+      "phone": "555-0170", "email": "billing@redfernsafety.example.com",
+      "invoice_prefix": "RSG", "invoice_start": 930,
+      "items": [
+        {"sku": "T10-01", "description": "Safety glasses, clear", "unit_price_cents": 690, "taxable": true},
+        {"sku": "T10-02", "description": "Knee pads, gel", "unit_price_cents": 2450, "taxable": true},
+        {"sku": "T10-03", "description": "First aid kit, truck", "unit_price_cents": 3890, "taxable": true},
+        {"sku": "T10-04", "description": "Hi-vis vest", "unit_price_cents": 1125, "taxable": true}
+      ],
+      "bank": {"bank_name": "Signal Hill Savings (invented)", "account_name": "Redfern Safety Goods", "routing": "SYN-RT-3000", "account": "SYN-AC-300000"}
+    }
+  ],
+  "unknown_vendors": [
+    {
+      "id": "Y01", "name": "Marrow Creek Drain Supply",
+      "aliases": ["Marrow Creek Drain", "MARROW CREEK DRAIN SUPPLY"],
+      "category": "SUPPLIES", "terms_days": 30,
+      "address": {"street": "18 Creek Bend", "city": "Marrow Creek", "state": "OR", "zip": "00431"},
+      "phone": "555-0181", "email": "orders@marrowcreek.example.com",
+      "invoice_prefix": "MCD-", "invoice_start": 610,
+      "items": [
+        {"sku": "Y01-01", "description": "Drain auger, 50 ft", "unit_price_cents": 7800, "taxable": true},
+        {"sku": "Y01-02", "description": "Floor drain grate", "unit_price_cents": 1560, "taxable": true}
+      ]
+    },
+    {
+      "id": "Y02", "name": "Brightmoor Uniforms",
+      "aliases": ["Brightmoor Uniform Co", "BRIGHTMOOR UNIFORMS"],
+      "category": "SUPPLIES", "terms_days": 15,
+      "address": {"street": "72 Loom Street", "city": "Brightmoor", "state": "OR", "zip": "00442"},
+      "phone": "555-0182", "email": "studio@brightmoor.example.com",
+      "invoice_prefix": "BU-", "invoice_start": 2290,
+      "items": [
+        {"sku": "Y02-01", "description": "Work shirt, embroidered", "unit_price_cents": 3400, "taxable": true},
+        {"sku": "Y02-02", "description": "Work cap, logo", "unit_price_cents": 1850, "taxable": true}
+      ]
+    },
+    {
+      "id": "Y03", "name": "Eastlake Fixture Traders",
+      "aliases": ["Eastlake Fixtures", "EASTLAKE FIXTURE TRADERS"],
+      "category": "SUPPLIES", "terms_days": 30,
+      "address": {"street": "300 Lakeview Drive", "city": "Eastlake", "state": "OR", "zip": "00453"},
+      "phone": "555-0183", "email": "invoices@eastlakefixture.example.com",
+      "invoice_prefix": "EFT-", "invoice_start": 7720,
+      "items": [
+        {"sku": "Y03-01", "description": "Kitchen faucet, chrome", "unit_price_cents": 11900, "taxable": true},
+        {"sku": "Y03-02", "description": "Toilet fill valve", "unit_price_cents": 1475, "taxable": true}
+      ]
+    },
+    {
+      "id": "Y04", "name": "Fallowmere Web Design",
+      "aliases": ["Fallowmere Web", "FALLOWMERE WEB DESIGN"],
+      "category": "MARKETING", "terms_days": 14,
+      "address": {"street": "8 Orchard Way", "city": "Fallowmere", "state": "OR", "zip": "00464"},
+      "phone": "555-0184", "email": "hello@fallowmereweb.example.com",
+      "invoice_prefix": "FW-", "invoice_start": 120,
+      "items": [
+        {"sku": "Y04-01", "description": "Website update, hourly", "unit_price_cents": 8500, "taxable": false},
+        {"sku": "Y04-02", "description": "Hosting, annual", "unit_price_cents": 21000, "taxable": false}
+      ]
+    }
+  ]
+}

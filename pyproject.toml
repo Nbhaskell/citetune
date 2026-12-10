@@ -24,6 +24,11 @@ files = ["citetune", "tools", "tests"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
+# CiteFlow runs in its own environment (docs/TRD.md section 4), so its modules are unknown here.
+module = ["citeflow.*", "universe.*", "evaluation.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 # datasets ships no type hints.
 module = ["datasets", "datasets.*"]
 ignore_missing_imports = true

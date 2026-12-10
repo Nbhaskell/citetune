@@ -8,7 +8,7 @@ CLAUDE.local.md
 .claude/
 
 # Data and databases (never commit real or generated data)
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm
