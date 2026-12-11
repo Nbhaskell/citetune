@@ -1,13 +1,15 @@
 """Phase 3 training runs, one config file each (configs/<id>.json).
 
-  python -m citetune.train.runs train configs/ID.json [--max-steps N] [--force]
+  python -m citetune.train.runs train configs/ID.json [--max-steps N] [--force] [--resume]
   python -m citetune.train.runs export configs/ID.json   merge into 16-bit, GGUF, Ollama
   python -m citetune.train.runs dev configs/ID.json      CiteFlow dev run, 3 passes
 
 Training refuses to start while Ollama has a model loaded (TRD section 6: no GPU training while
 CiteFlow's local checks run), unless --force. A full run writes reports/runs/<id>.json with the
 base revision, data hash, settings, library versions, seed, duration and loss curves.
---max-steps is a trial: it writes nothing to reports/.
+--max-steps is a trial: it writes nothing to reports/. A full run saves a checkpoint every
+`save_steps` optimizer steps; --resume continues from the last one, and a run without it starts
+from zero and deletes old checkpoints.
 """
 
 from __future__ import annotations
@@ -50,6 +52,8 @@ class RunConfig:
     eval_samples: int = 200
     eval_steps: int = 100
     seed: int = 0
+    save_steps: int = 40  # about 10 min for 1.7B and 20 min for 4B
+    flag_repeat: int = 1  # each flag_for_person sample appears this many times in training
 
 
 def load_config(path: Path) -> RunConfig:
@@ -68,11 +72,17 @@ def load_config(path: Path) -> RunConfig:
 
 
 def build_rows(
-    trajectories: Sequence[dict[str, Any]], split: str, fraction: float, reasons: bool
+    trajectories: Sequence[dict[str, Any]],
+    split: str,
+    fraction: float,
+    reasons: bool,
+    flag_repeat: int = 1,
 ) -> list[dict[str, str]]:
     """Prompt-completion samples. A fraction keeps the first part of each family, so every
     family stays in. Without reasons the assistant text is empty, which also changes the history:
-    Ollama then shows each earlier tool call instead of the text."""
+    Ollama then shows each earlier tool call instead of the text. `flag_repeat` repeats each
+    stop decision (a flag_for_person reply): it is one token among about 45 easy ones, so in the
+    mean loss it barely counts and one epoch does not learn it."""
     chosen = [t for t in trajectories if t["split"] == split]
     per_family = Counter(t["family"] for t in chosen)
     keep = {f: max(1, round(n * fraction)) for f, n in per_family.items()}
@@ -87,7 +97,9 @@ def build_rows(
             for m in t["messages"]:
                 if m["role"] == "assistant":
                     m["content"] = ""
-        rows.extend(samples(t))
+        for s in samples(t):
+            repeat = flag_repeat if '"name": "flag_for_person"' in s["completion"] else 1
+            rows.extend([s] * repeat)
     return rows
 
 
@@ -112,7 +124,7 @@ def _versions() -> dict[str, str]:
     return {n: version(n) for n in names}
 
 
-def run_train(config: RunConfig, max_steps: int | None) -> Path:
+def run_train(config: RunConfig, max_steps: int | None, resume: bool = False) -> Path:
     from citetune.baseline import BASES
     from citetune.train.sft import TrainSettings, train
 
@@ -120,7 +132,7 @@ def run_train(config: RunConfig, max_steps: int | None) -> Path:
     manifest = json.loads((TRAIN / "manifest.json").read_text(encoding="utf-8"))
     with (TRAIN / "trajectories.jsonl").open(encoding="utf-8") as f:
         trajectories = [json.loads(line) for line in f]
-    rows = build_rows(trajectories, "train", config.fraction, config.reasons)
+    rows = build_rows(trajectories, "train", config.fraction, config.reasons, config.flag_repeat)
     eval_rows = build_rows(trajectories, "val", 1.0, config.reasons)[: config.eval_samples]
     out = DATA / "runs" / config.id
     settings = TrainSettings(
@@ -139,9 +151,12 @@ def run_train(config: RunConfig, max_steps: int | None) -> Path:
         eval_steps=0 if max_steps else config.eval_steps,
         logging_steps=1 if max_steps else 10,
         seed=config.seed,
+        save_steps=0 if max_steps else config.save_steps,
     )
+    if not resume:
+        shutil.rmtree(out / "checkpoints", ignore_errors=True)
     started = time.time()
-    adapter = train(settings, rows, eval_rows)
+    adapter = train(settings, rows, eval_rows, resume)
     seconds = round(time.time() - started)
     print(f"{len(rows)} samples, {seconds} s")
     if max_steps:
@@ -159,7 +174,8 @@ def run_train(config: RunConfig, max_steps: int | None) -> Path:
             "eval_samples": len(eval_rows),
         },
         "versions": _versions(),
-        "seconds": seconds,
+        "seconds": seconds,  # of the last start only when the run was resumed
+        "resumed": resume,
         "steps": log["steps"],
         "loss": log["loss"],
         "eval_loss": log["eval_loss"],
@@ -189,13 +205,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("config", type=Path)
     parser.add_argument("--max-steps", type=int, help="a short trial; writes nothing to reports/")
     parser.add_argument("--force", action="store_true", help="train even if Ollama has a model")
+    parser.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
     args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.step == "train":
         busy = [] if args.force else loaded_models(OLLAMA_URL)
         if busy:
             raise SystemExit(f"Ollama has models loaded ({', '.join(busy)}); stop them first.")
-        run_train(config, args.max_steps)
+        run_train(config, args.max_steps, args.resume)
     elif args.step == "export":
         print(run_export(config))
     else:

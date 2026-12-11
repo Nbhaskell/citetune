@@ -50,6 +50,15 @@ def test_without_reasons_the_text_is_gone_and_history_shows_calls() -> None:
     assert rows[1]["completion"].startswith("<think>\n\n</think>\n\n<tool_call>\n")
 
 
+def test_flag_repeat_repeats_only_stop_decisions() -> None:
+    flag = {"function": {"name": "flag_for_person", "arguments": {"reason_code": "X"}}}
+    t = trajectory("a", 0)
+    t["messages"][-1]["tool_calls"] = [flag]
+    rows = build_rows([t], "train", 1.0, reasons=True, flag_repeat=3)
+    assert len(rows) == 1 + 3
+    assert sum('"flag_for_person"' in r["completion"] for r in rows) == 3
+
+
 def test_completion_without_text_has_no_blank_line() -> None:
     message = {"role": "assistant", "content": "", "tool_calls": [CALL]}
     assert render_completion(message).startswith("<think>\n\n</think>\n\n<tool_call>")

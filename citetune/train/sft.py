@@ -15,6 +15,7 @@ import torch
 from datasets import Dataset, load_dataset
 from peft import LoraConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers.trainer_utils import get_last_checkpoint
 from trl.trainer.sft_config import SFTConfig
 from trl.trainer.sft_trainer import SFTTrainer
 
@@ -72,14 +73,17 @@ class TrainSettings:
     eval_steps: int = 0
     logging_steps: int = 1
     seed: int = 0
+    save_steps: int = 0  # checkpoint every N optimizer steps; 0 saves none
 
 
 def train(
     settings: TrainSettings,
     rows: Sequence[dict[str, str]] | None = None,
     eval_rows: Sequence[dict[str, str]] | None = None,
+    resume: bool = False,
 ) -> Path:
-    """Train a LoRA adapter and save it with its settings and loss log."""
+    """Train a LoRA adapter and save it with its settings and loss log. With `resume`, continue
+    from the last checkpoint in out_dir/checkpoints if there is one."""
     tokenizer = AutoTokenizer.from_pretrained(settings.base_model, revision=settings.revision)
     quant = None
     if settings.qlora:
@@ -129,12 +133,17 @@ def train(
             logging_steps=settings.logging_steps,
             eval_strategy="steps" if evaluate else "no",
             eval_steps=settings.eval_steps or None,
-            save_strategy="no",
+            save_strategy="steps" if settings.save_steps else "no",
+            save_steps=settings.save_steps or 500,
+            save_total_limit=1,
             report_to="none",
             seed=settings.seed,
         ),
     )
-    trainer.train()
+    last = get_last_checkpoint(str(settings.out_dir / "checkpoints")) if resume else None  # type: ignore[no-untyped-call]
+    if last:
+        print(f"Resuming from {last}")
+    trainer.train(resume_from_checkpoint=last)
     adapter = settings.out_dir / "adapter"
     trainer.save_model(str(adapter))
     history = trainer.state.log_history
