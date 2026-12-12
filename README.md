@@ -10,7 +10,7 @@ CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so
 
 ## Status
 
-Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. Phase 1 (training data) is built: a code oracle runs through CiteFlow's own agent loop and scorer and gives 2,100 scored trajectories over 9 scenario families, with no overlap with CiteFlow's golden sets. Phase 2 (baselines) is measured: base Qwen3-1.7B and 4B on CiteFlow's dev set, in `reports/dev-baselines.md`. No training runs exist yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository, tooling, GPU smoke test) is built: a tiny LoRA adapter on Qwen3-1.7B trains, merges into the 16-bit base, exports to GGUF Q4_K_M, loads in Ollama and answers one tool call. Phase 1 (training data) is built: a code oracle runs through CiteFlow's own agent loop and scorer and gives 2,100 scored trajectories over 9 scenario families, with no overlap with CiteFlow's golden sets. Phase 2 (baselines) is measured: base Qwen3-1.7B and 4B on CiteFlow's dev set, in `reports/dev-baselines.md`. Phase 3 (training runs) is measured: six QLoRA runs, with dev results in `reports/phase3-dev-results.md`. On CiteFlow's dev set, Qwen3-4B trained on half the data with repeated stop decisions scored 126 of 126 runs, against 0.70 for the base 4B and 0.74 for `qwen3:8b` with prompting alone. The dev set was used to choose between runs, so the sealed set (Phase 5) gives the final numbers. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -42,7 +42,7 @@ GPU smoke test (downloads Qwen3-1.7B, about 4 GB, into `data\hf\`; do not run it
 .venv\Scripts\python.exe -m citetune.smoke
 ```
 
-Training data (needs the CiteFlow checkout at tag `v0.9-deploy-ready` in `.tools\citeflow` with its own `.venv`; `tools\check_env.py` says how). Writes to `data	rain\`, then checks counts and overlap with the golden sets:
+Training data (needs the CiteFlow checkout at tag `v0.9-deploy-ready` in `.tools\citeflow` with its own `.venv`; `tools\check_env.py` says how). Writes to `data\train\`, then checks counts and overlap with the golden sets:
 
 ```powershell
 $env:PYTHONPATH = ".;.tools\citeflow"; .tools\citeflow\.venv\Scripts\python.exe -m citetune.data.generate
@@ -64,6 +64,22 @@ Baselines (base model to Ollama, CiteFlow dev run with 3 passes, then the report
 
 ```powershell
 .venv\Scripts\python.exe -m citetune.baseline report
+```
+
+Training run (one settings file per run in `configs\`; uses the GPU for about 2 to 5 hours, and refuses to start while Ollama has a model loaded). A checkpoint is saved every 40 steps; after a stop, run the same command with `--resume`:
+
+```powershell
+.venv\Scripts\python.exe -m citetune.train.runs train configs\q4-half-flag4.json
+```
+
+Merge, export to Ollama, and run the CiteFlow dev set with 3 passes:
+
+```powershell
+.venv\Scripts\python.exe -m citetune.train.runs export configs\q4-half-flag4.json
+```
+
+```powershell
+.venv\Scripts\python.exe -m citetune.train.runs dev configs\q4-half-flag4.json
 ```
 
 Checks:

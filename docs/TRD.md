@@ -133,5 +133,5 @@ Each module is created in the phase that builds it.
 
 ## 12. Open technical questions
 
-1. Does Qwen3-4B with QLoRA fit in 10 GB at the context length the CiteFlow loop needs, or must tool results be trimmed further? Measured in Phase 3.
+1. Does Qwen3-4B with QLoRA fit in 10 GB at the context length the CiteFlow loop needs, or must tool results be trimmed further? Answered in Phase 3: it fits at a 4,096-token limit with no trimming, using logits for the reply only (D-029, D-032).
 2. Should the training data keep Qwen3's thinking block (empty or short), or train with thinking off? CiteFlow's Ollama provider sends `think: true` when the model supports it; the choice must match. Answered in Phase 1: an empty think block in every target (D-023), with prompts rendered exactly as Ollama renders them (D-024).
