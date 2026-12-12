@@ -27,7 +27,7 @@ Started 2026-12-10, in Phase 0.
 |---|---|---|---|
 | A-01 | Code-made trajectories teach the behavior that the scorer measures | Phase 3 dev results against Phase 2 baselines: 0.09 to 0.85 for 1.7B, 0.70 to 1.00 for 4B (D-032); the sealed set confirms or rejects it | Open |
 | A-02 | CiteFlow's runner and scorer can score a fine-tuned Ollama model with no change | Phase 4 template check and Phase 2 baseline runs | Open |
-| A-03 | The sealed set can be run through CiteFlow's `run_one` without editing CiteFlow files | Phase 5 comparison against the CLI on one dev scenario | Open |
+| A-03 | The sealed set can be run through CiteFlow's `run_one` without editing CiteFlow files | Phase 5 comparison against the CLI on one dev scenario: same header and record (D-035) | Accepted 2026-12-12 |
 | A-04 | Qwen3 models are Apache-2.0 | Model cards checked 2026-12-10 (D-009) | Accepted |
 | A-05 | The Ollama `qwen3` template works for a GGUF made from a fine-tuned Qwen3 | Phase 0 smoke test (one tool call parsed, 2026-12-10, D-017), then Phase 4 on real CiteFlow runs | Open |
 
