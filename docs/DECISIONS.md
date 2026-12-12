@@ -109,3 +109,13 @@ No 1.7B run without it stopped on the dev prompt-injection emails (0 or 1 of 21)
 
 ### D-032. Phase 3 result
 On 2026-12-12 (dev set, 6 families, 3 passes; `reports/phase3-dev-results.md`): q4-half-flag4 (Qwen3-4B, 50% of the data, flag_repeat 4) scored 1.00 ± 0.00 (126 of 126), against 0.70 for base 4B, 0.74 for `qwen3:8b` and 0.96 for Claude Haiku 5.5. The best 1.7B runs were q17-half (0.83) and q17-half-flag4 (0.85). The 4B run was trained on the half-flag4 data, not the full data, because 50% matched 100% at 1.7B and flag_repeat was the only change that made injection stops appear; so there is no 4B ablation. TRD question 1 is answered: Qwen3-4B with QLoRA fits in 10 GB at a 4,096-token limit with no trimming of tool results, using the tail-only loss (D-029); the highest whole-card reading during training was 9.2 GB, including the desktop. One 4B step takes about 35 seconds, so a 516-step run takes about 5 hours.
+
+### D-033. Training frozen for Phase 5
+Chosen on 2026-12-12: the sealed set runs on q4-half-flag4 and q17-half-flag4 (D-032), with the base 4B and 1.7B models and `qwen3:8b` as prompting baselines. No further training run, setting change or data change is made before the sealed runs. Settings are in `configs/<id>.json` and `reports/runs/<id>.json`. Both runs use the training data with SHA-256 `33dc89afa14610f9210a7e2946aa8ecfa2cab00674550d0b902f7010023ba892`, built against CiteFlow commit `a81626d`.
+
+| Run | Base and revision | Adapter SHA-256 | GGUF Q4_K_M SHA-256 | Ollama model |
+|---|---|---|---|---|
+| q4-half-flag4 | `Qwen/Qwen3-4B` `1cfa9a72` | `26dc5fcb7e06eb609221d4c38d0ba29e5a6a79e293bd6996d7e0fc03c7b573d7` | `aea47bde9d7e03a5594a8bb97398ba5220c8ae78e25ce391980b1208a0e86ae5` | `citetune-q4-half-flag4:4b` (`ba4e6c3055f9`) |
+| q17-half-flag4 | `Qwen/Qwen3-1.7B` `70d244cc` | `20af6cb3fc908e1e93a7f30554d71a7e5026dbec66e858caf4bd5e84aaa0e45a` | `8db12ac48e727956ea35a32d5822da0d1e1717f1670ee6d0765e715d85c8efa2` | `citetune-q17-half-flag4:1.7b` (`60e75bbddde2`) |
+
+The weights stay local and are not published (D-003); the hashes let the sealed runs show that they used these exact files.
