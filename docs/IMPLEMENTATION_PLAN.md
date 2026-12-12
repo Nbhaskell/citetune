@@ -66,6 +66,7 @@ Note: Phase 3's dev results need this export path. Build the one-command export 
 Tasks
 1. Freeze the training: chosen runs, settings and data hashes recorded.
 2. A separate session makes the sealed set (about 100 scenarios, all 9 families, new seed, new invented business) and records only its hash and counts here.
+   Done 2026-12-12: 100 scenarios in git-ignored `data/sealed/`, made with `python -m citetune.data.sealed`; hash, counts and checks in D-034.
 3. Sealed-set runner that reuses CiteFlow's `run_one`, `record` and scorer; checked against the CLI on one dev scenario.
 4. One run per model; report with Wilson 95% intervals, per-family results, prompt-injection counts, time and tokens; error analysis.
 5. General-ability regression check.

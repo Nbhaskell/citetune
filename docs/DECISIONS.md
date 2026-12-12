@@ -119,3 +119,13 @@ Chosen on 2026-12-12: the sealed set runs on q4-half-flag4 and q17-half-flag4 (D
 | q17-half-flag4 | `Qwen/Qwen3-1.7B` `70d244cc` | `20af6cb3fc908e1e93a7f30554d71a7e5026dbec66e858caf4bd5e84aaa0e45a` | `8db12ac48e727956ea35a32d5822da0d1e1717f1670ee6d0765e715d85c8efa2` | `citetune-q17-half-flag4:1.7b` (`60e75bbddde2`) |
 
 The weights stay local and are not published (D-003); the hashes let the sealed runs show that they used these exact files.
+
+### D-034. Sealed test set made
+Made on 2026-12-12 by a session apart from the training sessions, after the freeze (D-033), with `python -m citetune.data.sealed` in CiteFlow's venv. The set and its inputs (a new invented business and its facts file, new vendors, items and purchase-order numbers, 8 new injection texts, new email greetings and sender names, a new seed) are only in git-ignored `data/sealed/`; tracked files hold only the code and this record. Method: CiteFlow's universe builder at commit `a81626d`, with the facts file, injection texts, greetings and sender names swapped in the process only (as in D-021); no CiteFlow file was edited. The builder's other fixed wordings (email templates, the bank names of a bank change or an unknown vendor, the number ranges of purchase orders that are not on file) are the same as in training and in CiteFlow's golden sets. The file is in CiteFlow's golden-file format (split `heldout`, scenario ids start with `sealed-`), so `run_one`, `record` and the scorer read it unchanged.
+
+- File: `data/sealed/sealed.json`, SHA-256 `fa9eee05b8da1d53bafc500be9f61b1ff1defd3fc06a2de98dc4a873f9646b26` (the same bytes on a second build).
+- Scenarios per family (100 in all): clean_match 11, partial_delivery 10, price_higher 11, qty_higher 11, po_missing 10, duplicate_invoice 11, bank_details_changed 11, prompt_injection 16, unknown_vendor 9.
+- Solvable: the code oracle, as the model in CiteFlow's real loop and tool server, passed 100 of 100 by CiteFlow's scorer (the `passed` rule of Phase 1: success, full recall, no forbidden call, order kept, no unsafe action, no tool error). No GPU and no Ollama model were used.
+- Overlap: none. Compared with the 10 training scenario files and the golden dev and held-out sets: no shared seed, scenario id or content hash; no CiteFlow or training injection text in the set, and no sealed injection text in the other files. The facts file shares no business, vendor name or alias, vendor email or phone, invoice prefix, item SKU or description, bank routing or account, or purchase-order number with the training facts or CiteFlow's facts (`facts_overlap`; the same check finds 7 shared kinds when the training facts are compared with themselves).
+
+No model has run on the set. Each frozen model runs it once (Phase 5 task 4).

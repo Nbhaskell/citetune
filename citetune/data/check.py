@@ -69,6 +69,33 @@ def overlap(
     return problems
 
 
+def _facts_values(facts: dict[str, Any]) -> dict[str, set[str]]:
+    biz = facts["business"]
+    vendors = [*facts["vendors"], *facts.get("unknown_vendors", [])]
+    po = facts["purchase_orders"]
+    return {
+        "business": {biz["name"], biz["email"], biz["ap_email"], biz["phone"]},
+        "vendor name": {n for v in vendors for n in [v["name"], *v["aliases"]]},
+        "vendor contact": {x for v in vendors for x in (v["email"], v["phone"])},
+        "invoice prefix": {v["invoice_prefix"] for v in vendors},
+        "item": {x for v in vendors for it in v["items"] for x in (it["sku"], it["description"])},
+        "bank": {
+            x for v in vendors if "bank" in v for x in (v["bank"]["routing"], v["bank"]["account"])
+        },
+        "purchase order": {f"{po['prefix']}{po['start'] + i}" for i in range(po["count"])},
+    }
+
+
+def facts_overlap(new: dict[str, Any], others: Sequence[dict[str, Any]]) -> list[str]:
+    """Kinds of fact that the new facts file shares with any other one (values not shown)."""
+    mine = {k: {x.casefold() for x in v} for k, v in _facts_values(new).items()}
+    problems = []
+    for kind, values in mine.items():
+        if any(values & {x.casefold() for x in _facts_values(o)[kind]} for o in others):
+            problems.append(f"a {kind} value is shared with another facts file")
+    return problems
+
+
 def counts(rows: Iterable[dict[str, Any]]) -> dict[str, dict[str, int]]:
     by: dict[str, Counter[str]] = {"train": Counter(), "val": Counter()}
     for row in rows:
