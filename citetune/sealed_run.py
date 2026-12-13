@@ -97,7 +97,7 @@ def run(
     import universe.build as build
     from citeflow.config import Settings
     from citeflow.providers import make_provider
-    from evaluation.run import header, results, run_one
+    from evaluation.run import git_state, header, results, run_one
     from universe.schema import load_golden
 
     from citetune.data.generate import check_citeflow
@@ -117,7 +117,7 @@ def run(
         done = {r["scenario"] for r in results(_rows(out))}
         resumed = {"kind": "resume", "at": datetime.now(UTC).isoformat(timespec="seconds")}
         with out.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(resumed) + "\n")
+            f.write(json.dumps(resumed | git_state()) + "\n")  # the scorer needs commit and dirty
     else:
         head = header(split, golden_path, provider, settings)
         head.update(repeats=1, only=only)
