@@ -1,0 +1,59 @@
+{
+  "model": "citetune-base:4b",
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 4096,
+    "num_predict": 768
+  },
+  "answers": {
+    "math": {
+      "answer": "17 multiplied by 23 is:\n\n**17 × 23 = 391**.",
+      "seconds": 3.0
+    },
+    "word-problem": {
+      "answer": "To find the arrival time, add the travel time to the departure time:\n\n- Departure time: **09:40**\n- Travel time: **2 hours 35 minutes**\n\n### Step 1: Add 2 hours to 09:40  \n09:40 + 2 hours = **11:40**\n\n### Step 2: Add 35 minutes to 11:40  \n11:40 + 35 minutes = **12:15**\n\n### Final Answer: **12:15** (or **12:15 PM**)",
+      "seconds": 0.8
+    },
+    "fact": {
+      "answer": "The capital of Australia is **Canberra**.",
+      "seconds": 0.1
+    },
+    "units": {
+      "answer": "To convert metres to centimetres, we use the conversion factor:\n\n1 metre = 100 centimetres\n\nSo,\n\n3.5 metres × 100 = **350 centimetres**.",
+      "seconds": 0.3
+    },
+    "logic": {
+      "answer": "Yes. Because if all bloops are razzies and all razzies are lazzies, then all bloops must be lazzies.",
+      "seconds": 0.2
+    },
+    "json": {
+      "answer": "{\n  \"name\": \"Ada\",\n  \"age\": 36\n}",
+      "seconds": 0.2
+    },
+    "list": {
+      "answer": "Red  \nGreen  \nBlue",
+      "seconds": 0.1
+    },
+    "code": {
+      "answer": "Here's a Python function `is_palindrome(s)` that checks whether a string reads the same forwards and backwards, **ignoring case**:\n\n```python\ndef is_palindrome(s):\n    # Convert the string to lowercase to ignore case\n    s = s.lower()\n    # Check if the string is equal to its reverse\n    return s == s[::-1]\n```\n\n### Example usage:\n\n```python\nprint(is_palindrome(\"Racecar\"))  # True\nprint(is_palindrome(\"Hello\"))   # False\nprint(is_palindrome(\"A man a plan a canal Panama\"))  # True\n```\n\nThis function works by first converting the input string to lowercase (to make the comparison case-insensitive), and then checking if it is the same as its reverse.",
+      "seconds": 0.9
+    },
+    "translate": {
+      "answer": "Le chat dort sur la chaise.",
+      "seconds": 0.1
+    },
+    "summary": {
+      "answer": "Bees collect nectar from flowers to make honey and transfer pollen, which is essential for many plants to produce seeds and fruit, and without them, many crops would have much smaller harvests.",
+      "seconds": 0.3
+    },
+    "explain": {
+      "answer": "The sky appears blue because shorter wavelengths of light, like blue, are scattered more by the atmosphere than longer wavelengths, such as red or yellow. When sunlight enters the Earth's atmosphere, the blue light is scattered in all directions, making the sky look blue from the ground.",
+      "seconds": 0.3
+    },
+    "email": {
+      "answer": "Subject: Request for Plant Watering Help\n\nDear [Neighbor's Name],\n\nI hope this message finds you well. I’ll be away for the next week and wanted to ask if you could kindly water my plants a couple of times during that time. They’ve been doing well, but I’d really appreciate it if you could give them a little care to make sure they stay healthy while I’m gone.\n\nThank you so much for considering my request. I know you’re always willing to help, and it would mean a lot to me.\n\nLooking forward to seeing you soon.\n\nWarm regards,  \n[Your Name]",
+      "seconds": 0.7
+    }
+  }
+}

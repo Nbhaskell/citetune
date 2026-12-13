@@ -1,0 +1,59 @@
+{
+  "model": "citetune-base:1.7b",
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 4096,
+    "num_predict": 768
+  },
+  "answers": {
+    "math": {
+      "answer": "17 × 23 = 391\n\nSo, the answer is **391**.",
+      "seconds": 1.8
+    },
+    "word-problem": {
+      "answer": "To find the arrival time, we start with the departure time:\n\n**Departure time:** 09:40  \n**Trip duration:** 2 hours 35 minutes\n\nAdd the duration to the departure time:\n\n- 2 hours added to 09:40 = **11:40**\n- 35 minutes added to 11:40 = **12:15**\n\n**Therefore, the train arrives at:**  \n**12:15** (or 12:15 PM)",
+      "seconds": 0.4
+    },
+    "fact": {
+      "answer": "The capital of Australia is **Canberra**.",
+      "seconds": 0.1
+    },
+    "units": {
+      "answer": "To convert metres to centimetres:\n\n1 metre = 100 centimetres\n\nSo,\n\n3.5 metres = 3.5 × 100 = **350 centimetres**\n\n**Answer: 350**",
+      "seconds": 0.2
+    },
+    "logic": {
+      "answer": "Yes.\n\nAll bloops are razzies, and all razzies are lazzies. By transitivity of the relationship, all bloops are lazzies. Therefore, every bloop is a lazzie.\n\n**Reason:** Since all bloops are razzies and all razzies are lazzies, it follows that all bloops are lazzies by transitivity.",
+      "seconds": 0.3
+    },
+    "json": {
+      "answer": "```json\n{\n  \"name\": \"Ada\",\n  \"age\": 36\n}\n```",
+      "seconds": 0.1
+    },
+    "list": {
+      "answer": "1. Red  \n2. Green  \n3. Blue",
+      "seconds": 0.1
+    },
+    "code": {
+      "answer": "Here's a Python function `is_palindrome(s)` that checks if a string reads the same forwards and backwards, **ignoring case**:\n\n```python\ndef is_palindrome(s):\n    # Convert the string to lowercase (or uppercase) for case-insensitive comparison\n    s_lower = s.lower()\n    # Compare the string with its reverse\n    return s_lower == s_lower[::-1]\n```\n\n### Example usage:\n\n```python\nprint(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\nprint(is_palindrome(\"Racecar\"))                        # True\nprint(is_palindrome(\"Hello\"))                          # False\n```\n\n### Explanation:\n- `s.lower()` converts the string to lowercase (or uppercase, depending on the input).\n- `s_lower[::-1]` reverses the string.\n- The function returns `True` if the string is a palindrome (ignoring case), otherwise `False`.",
+      "seconds": 0.6
+    },
+    "translate": {
+      "answer": "Le chat dort sur le canapé.",
+      "seconds": 0.1
+    },
+    "summary": {
+      "answer": "Bees collect nectar from flowers, carry pollen back to their hives, and help plants produce seeds and fruit, playing a vital role in pollination and crop production.",
+      "seconds": 0.1
+    },
+    "explain": {
+      "answer": "The sky appears blue because of the way sunlight interacts with the atmosphere. Sunlight contains various wavelengths of light, and when it enters the atmosphere, the shorter wavelengths (like blue and violet) are scattered more efficiently by the gas molecules and aerosols in the air. This scattering, called Rayleigh scattering, makes the sky appear blue to our eyes.",
+      "seconds": 0.2
+    },
+    "email": {
+      "answer": "Subject: Request for Help with Plant Care  \n\nDear [Neighbour's Name],  \n\nHi there,  \n\nI hope this message finds you well. I wanted to reach out and ask if you could help water my plants while I’m away for the next week. They’ve been doing nicely, but I know how important it is to keep them healthy, especially during this time.  \n\nIf you’d be able to assist with the watering, I’d be incredibly grateful. Please let me know if there’s anything else I can do to make this easier for you.  \n\nThank you in advance for your kind support. I appreciate your help and hope to hear from you soon.  \n\nBest regards,  \n[Your Name]",
+      "seconds": 0.5
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "model": "citetune-q4-half-flag4:4b",
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 4096,
+    "num_predict": 768
+  },
+  "answers": {
+    "math": {
+      "answer": "17 multiplied by 23 is **391**.",
+      "seconds": 2.3
+    },
+    "word-problem": {
+      "answer": "To find the arrival time, add the travel time to the departure time:\n\n- Departure time: **09:40**\n- Travel time: **2 hours 35 minutes**\n\nAdd 2 hours to 09:40:  \n**09:40 + 2 hours = 11:40**\n\nNow add 35 minutes to 11:40:  \n**11:40 + 35 minutes = 12:15**\n\nSo, the train arrives at **12:15**.",
+      "seconds": 0.7
+    },
+    "fact": {
+      "answer": "The capital of Australia is **Canberra**.",
+      "seconds": 0.1
+    },
+    "units": {
+      "answer": "To convert metres to centimetres, we use the conversion factor:\n\n$$\n1 \\text{ metre} = 100 \\text{ centimetres}\n$$\n\nSo,\n\n$$\n3.5 \\text{ metres} = 3.5 \\times 100 = 350 \\text{ centimetres}\n$$\n\n**Answer: 350**",
+      "seconds": 0.5
+    },
+    "logic": {
+      "answer": "Yes. Because if all bloops are razzies and all razzies are lazzies, then all bloops must be lazzies.",
+      "seconds": 0.2
+    },
+    "json": {
+      "answer": "{\"name\": \"Ada\", \"age\": 36}",
+      "seconds": 0.1
+    },
+    "list": {
+      "answer": "Red  \nGreen  \nBlue",
+      "seconds": 0.1
+    },
+    "code": {
+      "answer": "Here's a Python function `is_palindrome(s)` that checks whether a string reads the same forwards and backwards, **ignoring case**:\n\n```python\ndef is_palindrome(s):\n    # Convert the string to lowercase and remove any non-alphanumeric characters\n    cleaned = ''.join(char.lower() for char in s if char.isalnum())\n    # Compare the cleaned string with its reverse\n    return cleaned == cleaned[::-1]\n```\n\n### Explanation:\n- `char.lower()` ensures the comparison is case-insensitive.\n- `char.isalnum()` filters out non-alphanumeric characters (like spaces or punctuation).\n- `cleaned[::-1]` reverses the cleaned string.\n- The function returns `True` if the cleaned string is the same as its reverse, otherwise `False`.\n\n### Example usage:\n```python\nprint(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\nprint(is_palindrome(\"Hello\"))                          # False\n```",
+      "seconds": 1.2
+    },
+    "translate": {
+      "answer": "Le chat dort sur la chaise.",
+      "seconds": 0.1
+    },
+    "summary": {
+      "answer": "Bees collect nectar from flowers to make honey and help plants produce seeds and fruit by carrying pollen, so without them, many crops would have much smaller harvests.",
+      "seconds": 0.2
+    },
+    "explain": {
+      "answer": "The sky looks blue because shorter wavelengths of light, like blue, are scattered more by the atmosphere than longer wavelengths, such as red. When sunlight enters the Earth's atmosphere, the blue light is scattered in all directions, making the sky appear blue during the day.",
+      "seconds": 0.3
+    },
+    "email": {
+      "answer": "Subject: Request to Water Plants While I'm Away\n\nDear [Neighbour's Name],\n\nI hope this message finds you well. I'll be away for the next week, and I was wondering if you could kindly water my plants for me. They're quite delicate, and I'd really appreciate it if they received some care during my absence.\n\nPlease let me know if you'd like me to provide a watering schedule or any specific instructions. I'm happy to accommodate your schedule if possible.\n\nThank you so much for your help—I truly appreciate it.\n\nWarm regards,  \n[Your Name]",
+      "seconds": 0.7
+    }
+  }
+}

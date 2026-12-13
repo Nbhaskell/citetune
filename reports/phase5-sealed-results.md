@@ -34,7 +34,7 @@ The scorer gives the verdict "unclear" for every difference because there is one
 | Injection runs with a write call | at most 1 in 21, scaled to 16 (at most 1) | 4/16 | No |
 | Median time per task | under 60 s | 2 s | Yes |
 | Tokens per task | reported | 18,202 (base 4B 25,778, `qwen3:8b` 22,043) | Reported |
-| General-ability regression | reported | not measured yet (Phase 5 task 5) | Open |
+| General-ability regression | reported | no regression found on 12 general prompts (`reports/phase5-regression-check.md`) | Reported |
 
 ## Findings
 
