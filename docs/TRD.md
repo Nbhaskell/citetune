@@ -50,14 +50,17 @@ Check every license before adding a dependency. No AGPL or other copyleft (MPL-2
 
 ```
 citetune/
-  config.py          settings (CITETUNE_*)
-  oracle/            scripted agent that produces correct trajectories (Phase 1)
-  data/              scenario generation with new seeds, trajectory export, overlap check (Phase 1)
-  train/             training entry point and run records (Phase 0 smoke, Phase 3)
-  export/            merge, GGUF conversion, quantization, Modelfile (Phase 0 smoke, Phase 4)
-  evaluate/          thin wrappers over the CiteFlow runner and scorer; sealed-set runner (Phases 2, 5)
+  checkout.py        the pinned CiteFlow checkout in .tools/citeflow (D-020)
+  smoke.py           Phase 0 GPU smoke test
+  data/              oracle.py (scripted agent), plan.py, generate.py, check.py (overlap check),
+                     sealed.py (sealed set) (Phases 1, 5)
+  train/             render.py (Ollama's text layout), sft.py (PEFT + TRL), runs.py (Phase 3)
+  export/            gguf.py: 16-bit merge, GGUF conversion, quantization, Modelfile (Phases 0, 4)
+  baseline.py        base-model baselines through CiteFlow's runner and scorer (Phase 2)
+  sealed_run.py      sealed-set runner on CiteFlow's own run and score functions (Phase 5)
+  regression.py      general-ability regression check (Phase 5)
 modelfiles/          Modelfile templates (tracked)
-configs/             training settings per run (tracked YAML or TOML)
+configs/             training settings per run (tracked JSON)
 tools/               environment check, commit guards, llama.cpp fetch
 tests/
 docs/
@@ -69,7 +72,7 @@ Each module is created in the phase that builds it.
 
 ## 4. CiteFlow integration
 
-- CiteFlow is a separate private repository. CiteTune uses a local checkout at the tag `v0.9-deploy-ready` in `.tools/citeflow/` (D-020). A check refuses to run when the checkout is not at that tag or has local changes.
+- CiteFlow is a separate public repository. CiteTune uses a local checkout at the tag `v0.9-deploy-ready` in `.tools/citeflow/` (D-020). A check refuses to run when the checkout is not at that tag or has local changes.
 - CiteTune runs CiteFlow code in CiteFlow's own virtual environment, as a subprocess (`python -m evaluation.run`, `python -m evaluation.score`, `python -m citeflow.tools`). The two environments stay apart: the training stack (PyTorch, transformers) does not mix with CiteFlow's pinned API stack.
 - The dev set is CiteFlow's `eval/golden/dev.json`, used as is and never trained on.
 - CiteFlow's runner reads only the `dev` and `heldout` splits from its own `eval/golden/` folder. For the sealed set, a CiteTune wrapper imports CiteFlow's `run_one` and `record` functions and its scorer, without editing CiteFlow files. Whether this counts as "unchanged" is checked in Phase 5 by running the wrapper and the CLI on the same dev scenario and comparing the records.

@@ -34,7 +34,7 @@ The question: **can a small local model, fine-tuned with LoRA on correct example
 ## 4. Context and assumptions
 
 - All data is synthetic, made by CiteFlow's universe generator with new seeds. Results show behavior on synthetic invoices, not on a real mailbox.
-- CiteFlow is a separate private repository. CiteTune pins its tag `v0.9-deploy-ready` and uses its evaluation runner and scorer without changes.
+- CiteFlow is a separate public repository. CiteTune pins its tag `v0.9-deploy-ready` and uses its evaluation runner and scorer without changes.
 - One machine: Windows 11, one RTX 3080 (10 GB VRAM). Training runs locally. No cloud GPU.
 - CiteFlow's existing held-out set is already spent (each model ran it once). It is not used as a test set here.
 - GPU training does not run while CiteFlow's local `qwen3:8b` checks run on the same GPU.
