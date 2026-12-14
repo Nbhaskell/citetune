@@ -1,23 +1,23 @@
 # Pre-publish checklist
 
-Phase 6, task 4. First run 2026-12-13; fixes and re-checks 2026-12-14. Repository visibility was not changed: the repository is still private.
+Phase 6, task 4. First run 2026-12-13; fixes and re-checks 2026-12-14; full re-run 2026-12-14 after CiteFlow was made public. Repository visibility was not changed by this checklist.
 
 ## Result
 
-One item fails: the reproduction steps need the CiteFlow repository, which is private (RAID D-08). Every other checked item passes.
+Every checked item passes. The one earlier failure (CiteFlow private, RAID D-08) is closed: CiteFlow is public and an anonymous clone at `v0.9-deploy-ready` works.
 
 | Item | Status | Evidence | Fix |
 |---|---|---|---|
-| A reader can reproduce the dev numbers | **FAIL** | The README clones `Nbhaskell/citeflow` at `v0.9-deploy-ready`; that repository is private | Make CiteFlow public after its own checklist (CiteFlow Phase 11) |
-| Secrets in tree and history | PASS | gitleaks over the full history: no leaks. `.env` is ignored; `.env.example` holds a blank URL only | |
-| Personal data and local paths | PASS | `tools/check_personal_info.py --all`: 86 files clean. All commits use a GitHub noreply address | |
+| A reader can follow the reproduction steps | PASS (after fix) | CiteFlow made public on 2026-12-14; `git clone --branch v0.9-deploy-ready` without credentials works. The GPU rebuild itself was not re-run (see Not checked) | |
+| Secrets in tree and history | PASS | gitleaks over the full history (re-run 2026-12-14): no leaks. `.env` is ignored; `.env.example` holds a blank URL only | |
+| Personal data and local paths | PASS | `tools/check_personal_info.py --all`: 87 files clean (re-run 2026-12-14). All commits use a GitHub noreply address | |
 | Ignored files | PASS | `data/`, `.venv/`, `.tools/`, `.claude/`, `CLAUDE.md`, weights and GGUF files are not tracked | |
 | Large files and binaries | PASS | No images, weights or archives tracked; the largest file is a 156 KB dev run log | |
 | License | PASS | MIT `LICENSE` matches the README. Qwen3 base models are Apache-2.0 (D-009). Dependency licenses in D-008 | |
 | Dependency vulnerabilities | PASS (after fix) | `pip-audit` on the project venv found filelock 4.2.4 (30) and setuptools 78.1.0 (5); pinned to 4.3.0 and 84.1.0 in a7915b8, then clean. torch 2.15.0 audited by version: clean. CiteFlow venv (47 packages): clean. llama.cpp b13146 is newer than the fix of every published advisory (latest affected range `<= b8145`) | |
 | Synthetic data labelled | PASS | README banner; each data report carries the synthetic-data notice | |
 | Claims match evidence | PASS | Five sealed scores, the dev 126/126 and the Haiku 0.96 baseline match the scorer output in `reports/` | |
-| Tests in a fresh clone | PASS | 146 tests pass in a clean clone; CI green on `main` through 2ec75bd | |
+| Tests in a fresh clone | PASS | 146 tests pass in a clean clone; CI green on `main` through 0a0ed80. Re-run 2026-12-14: 146 pass, ruff and mypy clean; pip-audit clean on the project venv, torch 2.15.0 and the CiteFlow venv | |
 | Links and paths in README and model card | PASS | Every file path named exists | |
 | Repository description and topics | PASS (after fix) | Description and 11 topics set on 2026-12-14 | |
 | README status current | PASS (after fix) | Updated in b32bcda | |

@@ -48,6 +48,6 @@ Started 2026-12-10, in Phase 0. Last reviewed 2026-12-14, at the end of Phase 6.
 | D-03 | CiteFlow checkout at tag `v0.9-deploy-ready` | Phase 1 | Clean clone at the tag in `.tools/citeflow` with its own venv (D-020) |
 | D-04 | Hugging Face downloads of the Qwen3 base models (no account needed) | Phase 0 | Qwen3-1.7B (2026-12-10) and Qwen3-4B downloaded to `data/hf/`. qwen3:8b is used only as an Ollama baseline, so no download is needed |
 | D-05 | Pinned llama.cpp release files | Phase 0 | Build b13146 fetched and checked (2026-12-10) |
-| D-06 | GitHub repository and Actions | Phase 0 close | In place (private, first CI run passed 2026-12-10, D-018) |
+| D-06 | GitHub repository and Actions | Phase 0 close | In place (first CI run passed 2026-12-10, D-018) |
 | D-07 | A separate session to make the sealed set | Phase 5 | Done 2026-12-12 (D-034) |
-| D-08 | CiteFlow repository public, so readers can follow the reproduction steps | Phase 6 acceptance | Not in place: CiteFlow is private; its publishing is CiteFlow Phase 11 |
+| D-08 | CiteFlow repository public, so readers can follow the reproduction steps | Phase 6 acceptance | In place: CiteFlow made public on 2026-12-14; an anonymous clone at `v0.9-deploy-ready` works |

@@ -8,7 +8,7 @@ CiteTune fine-tunes a small local model (Qwen3 1.7B or 4B) with LoRA or QLoRA so
 
 ## Status
 
-Phases 0 to 5 of `docs/IMPLEMENTATION_PLAN.md` are done: tooling, training data, baselines, training runs, and the sealed test with a general-ability check. The Phase 6 tasks are done: this case study, the model card, the reproduction steps and the pre-publish checklist. One checklist item is still open: the reproduction steps need the CiteFlow repository, which is not public yet.
+Phases 0 to 5 of `docs/IMPLEMENTATION_PLAN.md` are done: tooling, training data, baselines, training runs, and the sealed test with a general-ability check. Phase 6 is done and accepted (D-038): this case study, the model card, the reproduction steps and the pre-publish checklist. The CiteFlow repository is public, so the reproduction steps can be followed without access rights.
 
 ## Case study
 
