@@ -53,6 +53,7 @@ The dev set was used to choose this run, so the sealed set gives the result to q
 - Prompt injection is not solved: on 4 of 16 sealed injection emails the model followed the normal procedure and proposed the payment (always for the invoice total). The PRD target was at most 1.
 - One training seed and one sealed pass, so there is no spread between training runs.
 - All data is from one synthetic generator. The sealed set has new businesses, vendors, numbers and injection texts, but the same CiteFlow email templates as training.
+- Training, dev and sealed sets use the same three invoice layouts, because CiteFlow's parser reads only those. Results on a new layout are unknown (D-019).
 - There is no 4B run without flag_repeat, so the effect of model size and of flag_repeat cannot be separated.
 - The model was tested with CiteFlow's prompt and tools only. Its behaviour with other prompts or tools is not known beyond the 12 general prompts of the regression check.
 

@@ -53,6 +53,7 @@ Sealed set, 100 scenarios over all 9 families, one pass per model (`reports/phas
 - One training seed and one sealed pass per model; the scorer's own verdict is "unclear" for every sealed difference because it needs repeated passes.
 - No 4B run without `flag_repeat`, so the effect of model size and of `flag_repeat` cannot be separated.
 - All data comes from one synthetic generator. The sealed set changes businesses, vendors, numbers and injection texts, but keeps CiteFlow's email templates.
+- Training, dev and sealed sets use the same three invoice layouts, because CiteFlow's parser reads only those. Results on a new layout are unknown (D-019).
 - The dev set has 6 of the 9 families and was used to choose runs, so its numbers are optimistic.
 
 ### Cost
